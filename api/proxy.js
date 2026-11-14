@@ -9,7 +9,7 @@ const phone0 = (p) => `0${p}`;
 const phone90 = (p) => `90${p}`;
 const fakeMail = () => `test${rnum(6)}${rnd(4)}@gmail.com`;
 
-// ─── HTTP yardımcıları ───
+// ─── HTTP yardımcıları (timeout 30sn'ye çıkarıldı) ───
 function httpRequest(url, options = {}, body = null) {
     return new Promise((resolve, reject) => {
         const u = new URL(url);
@@ -24,7 +24,7 @@ function httpRequest(url, options = {}, body = null) {
                 ...options.headers
             },
             agent,
-            timeout: 15000,
+            timeout: 30000, // 15sn -> 30sn
             rejectUnauthorized: false,
         }, (res) => {
             let data = '';
@@ -35,7 +35,7 @@ function httpRequest(url, options = {}, body = null) {
                 resolve({ status: res.statusCode, data: parsed, raw: data });
             });
         });
-        req.on('timeout', () => { req.destroy(new Error('timeout')); });
+        req.on('timeout', () => { req.destroy(new Error('timeout (30sn)')); });
         req.on('error', reject);
         if (body) req.write(body);
         req.end();
@@ -122,6 +122,23 @@ async function tryService(name, phone) {
     }
 }
 
+// ─── Sorgu API'si (timeout fix + retry) ───
+async function fetchQueryApi(endpoint, params) {
+    const url = new URL(`https://api.ajaxsystems.fun/${endpoint}`);
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+    
+    // 2 deneme yap
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            const r = await getJson(url.toString());
+            if (r.status === 200 && r.data) return r.data;
+        } catch (e) {
+            if (attempt === 0) await new Promise(res => setTimeout(res, 1000));
+        }
+    }
+    throw new Error('API yanıt vermedi (timeout veya bağlantı hatası).');
+}
+
 module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -136,7 +153,6 @@ module.exports = async (req, res) => {
             if (!phone) return res.status(400).json({ error: 'Telefon numarası gerekli.' });
             if (!/^\d{10}$/.test(phone)) return res.status(400).json({ error: 'Telefon numarası 10 haneli olmalı (örn: 5551234567).' });
 
-            // STREAM MODU (SSE) — canlı log
             if (stream === '1') {
                 res.setHeader('Content-Type', 'text/event-stream');
                 res.setHeader('Cache-Control', 'no-cache');
@@ -161,7 +177,6 @@ module.exports = async (req, res) => {
                 return;
             }
 
-            // Normal mod
             const results = [];
             for (const name of Object.keys(services)) {
                 const r = await tryService(name, phone);
@@ -174,10 +189,8 @@ module.exports = async (req, res) => {
         if (!endpoint) return res.status(400).json({ error: 'Endpoint belirtilmedi.' });
 
         try {
-            const url = new URL(`https://api.ajaxsystems.fun/${endpoint}`);
-            Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-            const r = await getJson(url.toString());
-            return res.status(200).json(r.data);
+            const data = await fetchQueryApi(endpoint, params);
+            return res.status(200).json(data);
         } catch (error) {
             return res.status(200).json({ error: error.message || 'API isteği başarısız oldu.' });
         }
