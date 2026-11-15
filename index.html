@@ -92,7 +92,7 @@
     .splash-subtitle-anim { font-size: 0.85rem; color: var(--text-muted); letter-spacing: 6px; font-weight: 600; text-transform: uppercase; margin-top: 15px; opacity: 0; animation: subFadeIn 1s ease forwards 1.2s; }
     .splash-line { width: 0; height: 2px; background: linear-gradient(90deg, transparent, #3b82f6, transparent); margin-top: 20px; animation: expandLine 0.8s ease forwards 1.5s; }
 
-    /* DUYURU MODAL - Ekranın ortasında büyük popup */
+    /* DUYURU MODAL */
     #announcement-modal {
         position: fixed; inset: 0;
         background: rgba(0, 0, 0, 0.75);
@@ -278,7 +278,7 @@
 <body>
     <div id="toast-container" class="fixed top-5 right-5 z-[99999] flex flex-col gap-2"></div>
 
-    <!-- DUYURU MODAL - Ekran ortasında popup -->
+    <!-- DUYURU MODAL -->
     <div id="announcement-modal">
         <div class="announcement-modal-box">
             <div class="announcement-modal-icon">
@@ -644,13 +644,11 @@
         applyTheme(localStorage.getItem('syncra_theme') || 'dark');
 
         // ==================== DUYURU MODAL ====================
-        // X'e basınca sessionStorage'a kaydediyoruz → F5 atınca temizlenir → tekrar gösterilir
         window.closeAnnouncementModal = function() {
             document.getElementById('announcement-modal').classList.remove('show');
             sessionStorage.setItem('syncra_announcement_closed', '1');
         };
 
-        // Duyuruyu kontrol et ve gerekirse modal'ı aç
         async function checkAnnouncement() {
             if (!supabaseClient) return;
             try {
@@ -660,27 +658,18 @@
                     .eq('id', 1)
                     .single();
                 
-                if (error) {
-                    console.error('[Duyuru] Çekilemedi:', error);
-                    return;
-                }
-                
+                if (error) { console.error('[Duyuru] Çekilemedi:', error); return; }
                 if (!data || !data.announcement) return;
                 
                 const text = data.announcement.trim();
                 if (text === '') return;
                 
-                // Bu oturumda kapatılmış mı?
                 const closed = sessionStorage.getItem('syncra_announcement_closed');
                 if (closed === '1') return;
                 
-                // Göster
                 document.getElementById('announcement-modal-text').innerText = text;
                 document.getElementById('announcement-modal').classList.add('show');
-                console.log('[Duyuru] Modal gösterildi:', text);
-            } catch(e) {
-                console.error('[Duyuru] Hata:', e);
-            }
+            } catch(e) { console.error('[Duyuru] Hata:', e); }
         }
 
         // ==================== BAKIM MODU ====================
@@ -833,7 +822,6 @@
         async function loadApp(profile) {
             currentUser = profile;
             
-            // Bakım kontrolü
             const isMaintenance = await checkMaintenance();
             if (isMaintenance && profile.is_admin !== 1) return;
 
@@ -845,11 +833,10 @@
             showPage('dashboard');
             loadHistory();
             loadRecentLogins();
-            refreshStats();
+            refreshStats(); // <-- Artık Supabase'den çekecek
             startLiveUserPolling();
             startCreditSync();
             
-            // ===== DUYURU MODAL'INI GÖSTER (giriş sonrası) =====
             setTimeout(checkAnnouncement, 500);
             
             if (currentUser.is_admin === 1) {
@@ -994,14 +981,12 @@
             });
             if(Object.keys(params).length === 0) return showToast('Lütfen alanları doldurun', 'error');
 
-            // Kredi Kontrolü
             if (currentUser.is_admin !== 1) {
                 if (currentUser.credits === undefined || currentUser.credits < CREDIT_PER_QUERY) {
                     return showToast(`Yetersiz kredi! En az ${CREDIT_PER_QUERY} kredi gerekiyor.`, 'error');
                 }
             }
 
-            // ===== KREDİYİ DÜŞ =====
             if (currentUser.is_admin !== 1) {
                 const newCredits = currentUser.credits - CREDIT_PER_QUERY;
                 currentUser.credits = newCredits;
@@ -1024,12 +1009,6 @@
                 if (updateData && updateData.credits !== undefined) {
                     currentUser.credits = updateData.credits;
                     updateCreditDisplay();
-                }
-                
-                console.log('[KREDİ] Yeni bakiye:', currentUser.credits);
-                
-                if (currentUser.credits < CREDIT_PER_QUERY) {
-                    showToast(`Dikkat! Krediniz azaldı. Kalan: ${currentUser.credits}`, 'error');
                 }
             }
 
@@ -1059,9 +1038,10 @@
                     return;
                 }
 
-                updateStats(1);
-                saveHistory(cfg.title);
+                // ===== KREDİ DÜŞMESİ BAŞARILIYSA =====
                 logQuery(cfg.title, params, rows.length);
+                saveHistory(cfg.title);
+                await refreshStats(); // <-- İstatistikleri güncelle
 
                 currentResults = rows;
                 currentColumns = Object.keys(rows[0]);
@@ -1145,36 +1125,30 @@
         };
         document.addEventListener('click', () => document.getElementById('downloadDropdown').classList.add('hidden'));
 
-        function refreshStats() {
-            if (!currentUser) return;
-            const today = new Date().toDateString();
-            let savedDate = localStorage.getItem(`syncra_date_${currentUser.id}`);
-            let total = parseInt(localStorage.getItem(`syncra_total_${currentUser.id}`) || '0');
-            let todayCount = parseInt(localStorage.getItem(`syncra_today_${currentUser.id}`) || '0');
-            if (savedDate !== today) {
-                todayCount = 0;
-                localStorage.setItem(`syncra_date_${currentUser.id}`, today);
-                localStorage.setItem(`syncra_today_${currentUser.id}`, 0);
+        // ==================== İSTATİSTİKLER (SUPABASE'DEN) ====================
+        async function refreshStats() {
+            if (!currentUser || !supabaseClient) return;
+            try {
+                // Toplam sorgu sayısı (query_logs tablosundan)
+                const { count: totalCount } = await supabaseClient
+                    .from('query_logs')
+                    .select('*', { count: 'exact', head: true });
+                
+                // Bugünkü sorgu sayısı
+                const todayStart = new Date();
+                todayStart.setHours(0, 0, 0, 0);
+                const { count: todayCount } = await supabaseClient
+                    .from('query_logs')
+                    .select('*', { count: 'exact', head: true })
+                    .gte('created_at', todayStart.toISOString());
+                
+                document.getElementById('statTotalQueries').innerText = totalCount || 0;
+                document.getElementById('statTodayQueries').innerText = todayCount || 0;
+            } catch(e) {
+                console.error('[İstatistik] Hata:', e);
+                document.getElementById('statTotalQueries').innerText = '0';
+                document.getElementById('statTodayQueries').innerText = '0';
             }
-            document.getElementById('statTotalQueries').innerText = total;
-            document.getElementById('statTodayQueries').innerText = todayCount;
-        }
-
-        function updateStats(increment) {
-            const today = new Date().toDateString();
-            let savedDate = localStorage.getItem(`syncra_date_${currentUser.id}`);
-            let total = parseInt(localStorage.getItem(`syncra_total_${currentUser.id}`) || '0');
-            let todayCount = parseInt(localStorage.getItem(`syncra_today_${currentUser.id}`) || '0');
-            if(savedDate !== today) {
-                todayCount = 0;
-                localStorage.setItem(`syncra_date_${currentUser.id}`, today);
-            }
-            total += increment;
-            todayCount += increment;
-            localStorage.setItem(`syncra_total_${currentUser.id}`, total);
-            localStorage.setItem(`syncra_today_${currentUser.id}`, todayCount);
-            document.getElementById('statTotalQueries').innerText = total;
-            document.getElementById('statTodayQueries').innerText = todayCount;
         }
 
         function saveHistory(title) {
@@ -1280,7 +1254,6 @@
             } else {
                 showToast('Sistem ayarları güncellendi!');
                 sessionStorage.removeItem('syncra_announcement_closed');
-                // Eğer duyuru girildiyse admin'e hemen göster
                 if (announcement !== '') {
                     document.getElementById('announcement-modal-text').innerText = announcement;
                     document.getElementById('announcement-modal').classList.add('show');
