@@ -1027,16 +1027,14 @@
             }
 
             currentResults = data;
-            currentColumns = ['dosya', 'satir_no', 'icerik'];
-
-            document.getElementById('tableHead').innerHTML =
-                '<tr><th>Dosya</th><th>Satır</th><th>İçerik</th><th style="text-align:center;">İşlem</th></tr>';
-
-            document.getElementById('tableBody').innerHTML = data.map(r => {
-                const copyBtn = `<td style="text-align:center;"><button onclick='copyRow(${JSON.stringify(r).replace(/'/g, "&#39;")})' style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i class="ph ph-copy" style="font-size:18px;"></i></button></td>`;
-                return `<tr><td>${r.dosya ?? '-'}</td><td>${r.satir_no ?? '-'}</td><td>${r.icerik ?? '-'}</td>${copyBtn}</tr>`;
-            }).join('');
-
+            currentColumns = ['discord_id', 'email', 'dosya'];
+document.getElementById('tableHead').innerHTML =
+    '<tr><th>Discord ID</th><th>E-posta</th><th>Dosya</th><th style="text-align:center;">İşlem</th></tr>';
+document.getElementById('tableBody').innerHTML = data.map(r => {
+    const copyBtn = `<td style="text-align:center;"><button onclick='copyRow(${JSON.stringify(r).replace(/'/g, "&#39;")})' style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i class="ph ph-copy" style="font-size:18px;"></i></button></td>`;
+    const emailGoster = r.email ? `<span style="color:#10b981; font-weight:600;">${r.email}</span>` : '<span style="color:var(--text-muted);">Yok</span>';
+    return `<tr><td><b>${r.discord_id ?? '-'}</b></td><td>${emailGoster}</td><td>${r.dosya ?? '-'}</td>${copyBtn}</tr>`;
+}).join('');
             document.getElementById('resultSummary').innerText = `${data.length} kayıt bulundu.`;
             document.getElementById('downloadBtn').classList.remove('hidden');
 
