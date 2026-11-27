@@ -347,7 +347,6 @@
             <div class="nav-item" data-page="gsmtc"><i class="ph ph-phone-call"></i> GSM → TC</div>
             <div class="nav-item" data-page="eokul"><i class="ph ph-graduation-cap"></i> E-Okul</div>
             <div class="nav-item" data-page="adres"><i class="ph ph-map-pin"></i> Adres</div>
-            <div class="nav-item" data-page="discord"><i class="ph ph-discord-logo"></i> Discord ID Sorgu</div>
             <div class="nav-title">Araçlar</div>
             <div class="nav-item" data-page="smsbomber"><i class="ph ph-chat-teardrop-text"></i> SMS Bomber</div>
             <div class="nav-title">Sistem</div>
@@ -929,14 +928,7 @@
             'tcgsm': { title: 'TC → GSM', endpoint: 'tcgsm.php', note: '109 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
             'gsmtc': { title: 'GSM → TC', endpoint: 'gsmtc.php', note: '109 milyon veri içerisinden sorgulama', f: [{ id: 'gsm', l: 'Telefon No' }], extra: { auth: 'fire' } },
             'eokul': { title: 'E-Okul', endpoint: 'eokul.php', note: '25 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
-            'adres': { title: 'Adres', endpoint: 'adres.php', note: '83 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
-    'discord': { 
-        title: 'Discord Sorgu', 
-        endpoint: null, 
-        note: 'Discord ID ile kayıtlı bilgileri arar', 
-        f: [{ id: 'discord_id', l: 'Discord ID' }],
-        custom: 'discord'
-    }
+            'adres': { title: 'Adres', endpoint: 'adres.php', note: '83 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] }
         };
 
         let activeQuery = 'tc';
@@ -982,74 +974,6 @@
 
         document.getElementById('runBtn').onclick = async () => {
             const cfg = queryConfig[activeQuery];
-                // ===== DISCORD ÖZEL =====
-    if (cfg.custom === 'discord') {
-        const discordId = document.getElementById('q_discord_id').value.trim();
-        if (!discordId) return showToast('Discord ID girin', 'error');
-        if (!/^\d{15,25}$/.test(discordId)) return showToast('Geçerli bir Discord ID girin (15-25 hane)', 'error');
-
-        // Kredi kontrolü
-        if (currentUser.is_admin !== 1) {
-            if (currentUser.credits === undefined || currentUser.credits < CREDIT_PER_QUERY) {
-                return showToast(`Yetersiz kredi! En az ${CREDIT_PER_QUERY} kredi gerekiyor.`, 'error');
-            }
-            const newCredits = currentUser.credits - CREDIT_PER_QUERY;
-            currentUser.credits = newCredits;
-            updateCreditDisplay();
-            const { error: creditErr } = await supabaseClient
-                .from('profiles').update({ credits: newCredits }).eq('id', currentUser.id).select('credits').single();
-            if (creditErr) {
-                currentUser.credits = newCredits + CREDIT_PER_QUERY;
-                updateCreditDisplay();
-                return showToast('Kredi güncellenemedi: ' + creditErr.message, 'error');
-            }
-        }
-
-        const btn = document.getElementById('runBtn');
-        btn.innerText = 'Bekleyin...';
-        btn.disabled = true;
-
-        try {
-            const { data, error } = await supabaseClient
-                .from('discord_data')
-                .select('*')
-                .eq('discord_id', discordId);
-
-            if (error) throw new Error(error.message);
-
-            if (!data || data.length === 0) {
-                document.getElementById('resultSummary').innerText = 'Sonuç bulunamadı.';
-                document.getElementById('tableBody').innerHTML =
-                    '<tr><td colspan="10" style="text-align:center; color:var(--text-muted); padding:30px;">Bu ID hiçbir dosyada yok.</td></tr>';
-                document.getElementById('downloadBtn').classList.add('hidden');
-                logQuery('Discord Sorgu', { discord_id: discordId }, 0);
-                return;
-            }
-
-            currentResults = data;
-            currentColumns = ['discord_id', 'email', 'dosya'];
-document.getElementById('tableHead').innerHTML =
-    '<tr><th>Discord ID</th><th>E-posta</th><th>Dosya</th><th style="text-align:center;">İşlem</th></tr>';
-document.getElementById('tableBody').innerHTML = data.map(r => {
-    const copyBtn = `<td style="text-align:center;"><button onclick='copyRow(${JSON.stringify(r).replace(/'/g, "&#39;")})' style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i class="ph ph-copy" style="font-size:18px;"></i></button></td>`;
-    const emailGoster = r.email ? `<span style="color:#10b981; font-weight:600;">${r.email}</span>` : '<span style="color:var(--text-muted);">Yok</span>';
-    return `<tr><td><b>${r.discord_id ?? '-'}</b></td><td>${emailGoster}</td><td>${r.dosya ?? '-'}</td>${copyBtn}</tr>`;
-}).join('');
-            document.getElementById('resultSummary').innerText = `${data.length} kayıt bulundu.`;
-            document.getElementById('downloadBtn').classList.remove('hidden');
-
-            logQuery('Discord Sorgu', { discord_id: discordId }, data.length);
-            saveHistory('Discord Sorgu');
-            refreshStats();
-        } catch (e) {
-            showToast(e.message, 'error');
-        } finally {
-            btn.innerHTML = '<i class="ph ph-magnifying-glass"></i> Sorgula';
-            btn.disabled = false;
-        }
-        return; // normal akışa düşmesin
-    }
-    // ===== DISCORD ÖZEL SON =====
             let params = {};
             cfg.f.forEach(f => {
                 const val = document.getElementById(`q_${f.id}`).value;
