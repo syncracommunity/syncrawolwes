@@ -276,35 +276,36 @@
 </style>
 </head>
 <body>
-    <!-- Engel Ekranı Kaplaması -->
-<div id="engel-ekrani" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #333; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #d1d1d1; font-family: Arial, sans-serif;">
+   <!-- Engel Ekranı -->
+<div id="engel-ekrani" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: linear-gradient(135deg, #4a4a4a 0%, #2b2b2b 100%); z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #d1d1d1; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; box-sizing: border-box;">
     
-    <!-- Arka plan dokusu (isteğe bağlı, görseldeki gibi beton/doku efekti için) -->
-    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('beton-doku.jpg'); opacity: 0.2; z-index: -1;"></div>
+    <!-- Arka plan dokusu (İsterseniz buraya kendi beton doku resminizin linkini koyabilirsiniz) -->
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://www.transparenttextures.com/patterns/concrete-wall.png'); opacity: 0.3; pointer-events: none; z-index: -1;"></div>
 
     <!-- Başlık -->
-    <h1 style="font-size: 32px; font-weight: bold; letter-spacing: 2px; margin-bottom: 20px; color: #fff;">BU İNTERNET ADRESİ ERİŞİME KAPATILMIŞTIR</h1>
+    <h1 style="font-size: 2rem; font-weight: bold; letter-spacing: 1px; margin-bottom: 20px; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">BU İNTERNET ADRESİ ERİŞİME KAPATILMIŞTIR</h1>
 
-    <!-- Metin -->
-    <p style="max-width: 800px; font-size: 16px; line-height: 1.6; margin-bottom: 15px; text-align: left;">
-        İnternet adresi, Türkiye Cumhuriyeti'nin ulusal güvenliğine yönelik yasa dışı siber faaliyetlerde bulunması nedeniyle Milli İstihbarat Teşkilatı (MİT), Jandarma Genel Komutanlığı (JGK), Ulusal Siber Olaylara Müdahale Merkezi (USOM) ve Mali Suçları Araştırma Kurulu (MASAK) tarafından yürütülen koordineli operasyonlar neticesinde ele geçirilmiş ve erişime kapatılmıştır.
-    </p>
-    <p style="max-width: 800px; font-size: 16px; line-height: 1.6; margin-bottom: 40px; text-align: left;">
-        Yasa dışı faaliyetlerde bulunan siber teröristlere karşı önleyici ve caydırıcı tedbirler kararlılıkla sürdürülecektir.
-    </p>
-
-    <!-- Logolar ve Tıklama Alanı -->
-    <div style="display: flex; gap: 20px; align-items: center; justify-content: center;">
-        <!-- MİT Logosu (Tıklanabilir) -->
-        <img src="mit-logo.png" alt="MİT" style="height: 100px; cursor: pointer;" onclick="engeliKaldir()" title="Ana Sayfaya Dön">
-        
-        <!-- Diğer Logolar (Tıklanamaz) -->
-        <img src="jandarma-logo.png" alt="JGK" style="height: 100px; opacity: 0.8;">
-        <img src="usom-logo.png" alt="USOM" style="height: 100px; opacity: 0.8;">
-        <img src="masak-logo.png" alt="MASAK" style="height: 100px; opacity: 0.8;">
+    <!-- Metinler -->
+    <div style="max-width: 900px; text-align: left; font-size: 1rem; line-height: 1.6; margin-bottom: 20px; color: #e0e0e0;">
+        <p style="margin-bottom: 15px;">
+            İnternet adresi, Türkiye Cumhuriyeti'nin ulusal güvenliğine yönelik yasa dışı siber faaliyetlerde bulunması nedeniyle Milli İstihbarat Teşkilatı (MİT), Jandarma Genel Komutanlığı (JGK), Ulusal Siber Olaylara Müdahale Merkezi (USOM) ve Mali Suçları Araştırma Kurulu (MASAK) tarafından yürütülen koordineli operasyonlar neticesinde ele geçirilmiş ve erişime kapatılmıştır.
+        </p>
+        <p>
+            Yasa dışı faaliyetlerde bulunan siber teröristlere karşı önleyici ve caydırıcı tedbirler kararlılıkla sürdürülecektir.
+        </p>
     </div>
-    <div id="toast-container" class="fixed top-5 right-5 z-[99999] flex flex-col gap-2"></div>
 
+    <!-- Logolar -->
+    <div style="display: flex; gap: 30px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+        <!-- MİT Logosu (Tıklanabilir) - Logonun dosya yolunu kendi projenize göre ayarlayın -->
+        <img src="mit-logo.png" alt="MİT" style="height: 90px; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" onclick="engeliKaldir()" title="Giriş Yap">
+        
+        <!-- Diğer Logolar -->
+        <img src="jandarma-logo.png" alt="JGK" style="height: 90px;">
+        <img src="usom-logo.png" alt="USOM" style="height: 90px;">
+        <img src="masak-logo.png" alt="MASAK" style="height: 90px;">
+    </div>
+</div>
 </div>    <!-- DUYURU MODAL -->
     <div id="announcement-modal">
         <div class="announcement-modal-box">
@@ -1422,7 +1423,37 @@
             document.getElementById('newCreditInput').value = currentCredits;
             document.getElementById('creditModal').classList.add('show');
         };
+// Sayfa yüklendiğinde çalışacak fonksiyon
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        // Eğer sitenizde bir duyuru modalı veya bildirimi varsa, 
+        // engel ekranı açıkken onu gizlemek için burayı kullanabilirsiniz.
+        // Örnek: Duyuru elementinin ID'si 'duyuru-modal' ise:
+        
+        var duyuruElement = document.getElementById('duyuru-modal'); // Kendi sitenizdeki duyuru ID'sini buraya yazın
+        
+        if (duyuruElement) {
+            duyuruElement.style.display = 'none'; // Başlangıçta gizle
+        }
+    });
 
+    function engeliKaldir() {
+        // 1. Engel ekranını gizle
+        var ekran = document.getElementById('engel-ekrani');
+        if (ekran) {
+            ekran.style.display = 'none';
+        }
+
+        // 2. Duyuruyu görünür yap (Eğer engellediysek)
+        var duyuruElement = document.getElementById('duyuru-modal'); // Duyuru ID'sini buraya yazın
+        if (duyuruElement) {
+            duyuruElement.style.display = 'block'; // Veya 'flex' (tasarımınıza göre)
+        } else {
+            // Eğer duyuru sisteminiz JavaScript ile otomatik açılıyorsa, 
+            // sadece engel ekranını kapattığınızda arkada kalan duyuru zaten görünecektir.
+            console.log("Engel kaldırıldı, duyuru sistemi tetiklenebilir.");
+        }
+    }
         document.getElementById('saveCreditBtn').onclick = async () => {
             const newBalance = parseInt(document.getElementById('newCreditInput').value);
             if(isNaN(newBalance) || newBalance < 0) return showToast('Geçerli bir miktar girin', 'error');
@@ -1540,6 +1571,7 @@
                 btn.innerHTML = originalHtml;
             }
         };
+        
     </script>
 </body>
 </html>
