@@ -765,16 +765,20 @@
         }
 
         // ==================== SPLASH & AUTH ====================
-        window.skipSplash = function() {
+              window.skipSplash = function() {
             const splash = document.getElementById('splash-screen');
             if(splash) {
                 splash.style.opacity = '0';
-                setTimeout(() => {
+                setTimeout(async () => {
                     splash.style.display = 'none';
-                    checkAuth();
+                    
+                    // ÖNCE BAKIM MODUNU KONTROL ET
+                    const isMaintenance = await checkMaintenance();
+                    if (!isMaintenance) {
+                        // Bakım yoksa auth kontrolüne geç
+                        checkAuth();
+                    }
                 }, 500);
-            } else {
-                checkAuth();
             }
         };
         setTimeout(window.skipSplash, 3200);
