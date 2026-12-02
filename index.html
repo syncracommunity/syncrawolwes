@@ -989,21 +989,43 @@
         });
 
         document.querySelectorAll('.admin-tab').forEach(tab => {
-            tab.onclick = () => {
-                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                const target = tab.dataset.adminTab;
-                ['users','logs','settings','stats','logins','errors'].forEach(t => document.getElementById('admin' + t.charAt(0).toUpperCase() + t.slice(1) + 'Tab').classList.add('hidden'));
-                document.getElementById('admin' + target.charAt(0).toUpperCase() + target.slice(1) + 'Tab').classList.remove('hidden');
-                
-                if (target === 'users') loadAdminUsers();
-                if (target === 'logs') loadQueryLogs();
-                if (target === 'settings') loadSystemSettings();
-                if (target === 'stats') loadChart();
-                if (target === 'logins') loadLoginLogs();
-                if (target === 'errors') loadErrorLogs();
-            };
+    tab.onclick = () => {
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.dataset.adminTab;
+        
+        // TÜM SEKMELERİ GÜVENLİ BİR ŞEKİLDE GİZLE
+        const tabMap = {
+            'users': 'adminUsersTab',
+            'logs': 'adminLogsTab',
+            'settings': 'adminSettingsTab',
+            'stats': 'adminStatsTab',
+            'logins': 'adminLoginLogsTab', // BURASI DÜZELTİLDİ
+            'errors': 'adminErrorsTab'
+        };
+        
+        // Önce hepsini gizle (varsa)
+        Object.values(tabMap).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
         });
+        
+        // Sonra tıklanan sekmeyi göster (varsa)
+        const activeId = tabMap[target];
+        if (activeId) {
+            const activeEl = document.getElementById(activeId);
+            if (activeEl) activeEl.classList.remove('hidden');
+        }
+        
+        // İlgili veriyi yükle
+        if (target === 'users') loadAdminUsers();
+        if (target === 'logs') loadQueryLogs();
+        if (target === 'settings') loadSystemSettings();
+        if (target === 'stats') loadChart();
+        if (target === 'logins') loadLoginLogs();
+        if (target === 'errors') loadErrorLogs();
+    };
+});
 
         const queryConfig = {
             'tc': { title: 'TC Sorgu', endpoint: 'tc.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
