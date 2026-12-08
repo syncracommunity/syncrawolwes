@@ -599,7 +599,13 @@
 
     <script>
         let supabaseClient = null;
-        let idleTimer = null;
+        try {
+            supabaseClient = window.supabase.createClient(
+                'https://elpnyxhlhoyqmcqkkcsg.supabase.co',
+                'sb_publishable_DDw6BF8q1YCn1KDo1FzxCg_94qrvzdr'
+            );
+        } catch (e) { console.error("Supabase başlatılamadı:", e); }
+
         let currentUser = null;
         let queriesChartInstance = null;
         const CREDIT_PER_QUERY = 10;
@@ -607,28 +613,6 @@
         let creditSyncInterval = null;
         let cooldownTimer = null;
         let maintenanceInterval = null;
-
-        function startIdleTimer() {
-            const IDLE = 30 * 60 * 1000;
-            const reset = () => {
-                clearTimeout(idleTimer);
-                idleTimer = setTimeout(async () => {
-                    await supabaseClient.auth.signOut();
-                    showToast('Uzun süre işlem yapılmadı, çıkış yapıldı.', 'error');
-                    setTimeout(() => location.reload(), 1200);
-                }, IDLE);
-            };
-            ['mousemove','keydown','click','touchstart','scroll'].forEach(ev =>
-                window.addEventListener(ev, reset, { passive: true }));
-            reset();
-        }
-
-        try {
-            supabaseClient = window.supabase.createClient(
-                'https://elpnyxhlhoyqmcqkkcsg.supabase.co',
-                'sb_publishable_DDw6BF8q1YCn1KDo1FzxCg_94qrvzdr'
-            );
-        } catch (e) { console.error("Supabase başlatılamadı:", e); }
 
         // Splash harf animasyonu
         const titleText = "Developed by Onur";
@@ -643,20 +627,11 @@
             });
         }
 
-        // ══════════ GÜVENLİ YARDIMCILAR ══════════
-        function esc(s) {
-            if (s === null || s === undefined) return '';
-            return String(s)
-                .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-                .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-        }
-
         window.showToast = function(msg, type='success') {
             const c = document.getElementById('toast-container');
             const t = document.createElement('div');
             t.className = `toast ${type === 'error' ? 'error' : ''}`;
-            t.innerHTML = `<i class="ph ${type === 'error' ? 'ph-warning-circle' : 'ph-check-circle'}" style="color:${type === 'error' ? '#ef4444' : '#10b981'}; font-size:20px;"></i> <span></span>`;
-            t.querySelector('span').textContent = String(msg);
+            t.innerHTML = `<i class="ph ${type === 'error' ? 'ph-warning-circle' : 'ph-check-circle'}" style="color:${type === 'error' ? '#ef4444' : '#10b981'}; font-size:20px;"></i> ${msg}`;
             c.appendChild(t);
             setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
         };
@@ -670,7 +645,6 @@
             document.getElementById('engel-ekrani').style.display = 'none';
             setTimeout(checkAnnouncement, 1000);
         }
-        window.engeliKaldir = engeliKaldir;
 
         // TEMA
         const themeToggle = document.getElementById('themeToggle');
@@ -721,7 +695,7 @@
                 
                 document.getElementById('announcement-modal-text').innerText = text;
                 document.getElementById('announcement-modal').classList.add('show');
-                sessionStorage.removeItem('syncra_announcement_closed');
+                sessionStorage.removeItem('syncra_announcement_closed'); // Yeni duyuruda tekrar açılsın
             } catch(e) { console.error('[Duyuru] Hata:', e); }
         }
 
@@ -775,10 +749,12 @@
         async function checkDailyReward() {
             if (!supabaseClient || !currentUser) return;
             try {
-                const { data, error } = await supabaseClient.rpc('claim_daily_reward');
-                if (error) return;
-                if (data && data[0] && data[0].claimed) {
-                    currentUser.credits = data[0].new_balance;
+                const today = new Date().toISOString().split('T')[0];
+                const { data } = await supabaseClient.from('login_logs').select('id').eq('user_id', currentUser.id).gte('created_at', today + 'T00:00:00').limit(1);
+                if (!data || data.length === 0) {
+                    const newCredits = (currentUser.credits || 0) + 50;
+                    await supabaseClient.from('profiles').update({ credits: newCredits }).eq('id', currentUser.id);
+                    currentUser.credits = newCredits;
                     updateProfileUI();
                     showToast('🎁 Günlük giriş ödülünüz: +50 Kredi!', 'success');
                 }
@@ -789,10 +765,13 @@
         async function updateLiveUserCount() {
             if (!supabaseClient) return;
             try {
-                const { data, error } = await supabaseClient.rpc('online_user_count');
-                if (!error && data !== null) {
-                    document.getElementById('liveUserCount').innerText = data;
-                }
+                const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+                const { count } = await supabaseClient
+                    .from('profiles')
+                    .select('*', { count: 'exact', head: true })
+                    .gte('last_login', fiveMinAgo);
+                const displayCount = (count && count > 0) ? count : 1;
+                document.getElementById('liveUserCount').innerText = displayCount;
             } catch(e) {
                 document.getElementById('liveUserCount').innerText = '1';
             }
@@ -901,14 +880,9 @@
                     const { data, error } = await supabaseClient.auth.signUp({ email, password });
                     if (error) throw error;
                     if (data.user) {
-                        const { error: profErr } = await supabaseClient.from('profiles').insert([{ 
-                            id: data.user.id,
-                            username: esc(username).slice(0, 50),
-                            email: email,
-                            is_admin: 0,
-                            credits: 500
+                        await supabaseClient.from('profiles').insert([{ 
+                            id: data.user.id, username: username, email: email, password: password, is_admin: 0, credits: 500 
                         }]);
-                        if (profErr) throw profErr;
                     }
                     showToast('Kayıt başarılı! Giriş yapılıyor...');
                     setTimeout(() => {
@@ -942,13 +916,8 @@
             loadRecentLogins();
             refreshStats();
             startLiveUserPolling();
-            // last_seen heartbeat
-            setInterval(() => {
-                if (!currentUser) return;
-                supabaseClient.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(()=>{},()=>{});
-            }, 60000);
             startCreditSync();
-            setupRealtimeAnnouncement();
+            setupRealtimeAnnouncement(); // Gerçek zamanlı duyuru dinleyicisi
             
             setTimeout(() => { checkAnnouncement(); checkDailyReward(); }, 500);
             
@@ -957,7 +926,6 @@
             } else {
                 document.getElementById('adminNav').classList.add('hidden');
             }
-            startIdleTimer();
         }
 
         function updateProfileUI() {
@@ -1021,39 +989,43 @@
         });
 
         document.querySelectorAll('.admin-tab').forEach(tab => {
-            tab.onclick = () => {
-                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                const target = tab.dataset.adminTab;
-                
-                const tabMap = {
-                    'users': 'adminUsersTab',
-                    'logs': 'adminLogsTab',
-                    'settings': 'adminSettingsTab',
-                    'stats': 'adminStatsTab',
-                    'logins': 'adminLoginLogsTab',
-                    'errors': 'adminErrorsTab'
-                };
-                
-                Object.values(tabMap).forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.classList.add('hidden');
-                });
-                
-                const activeId = tabMap[target];
-                if (activeId) {
-                    const activeEl = document.getElementById(activeId);
-                    if (activeEl) activeEl.classList.remove('hidden');
-                }
-                
-                if (target === 'users') loadAdminUsers();
-                if (target === 'logs') loadQueryLogs();
-                if (target === 'settings') loadSystemSettings();
-                if (target === 'stats') loadChart();
-                if (target === 'logins') loadLoginLogs();
-                if (target === 'errors') loadErrorLogs();
-            };
+    tab.onclick = () => {
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.dataset.adminTab;
+        
+        // TÜM SEKMELERİ GÜVENLİ BİR ŞEKİLDE GİZLE
+        const tabMap = {
+            'users': 'adminUsersTab',
+            'logs': 'adminLogsTab',
+            'settings': 'adminSettingsTab',
+            'stats': 'adminStatsTab',
+            'logins': 'adminLoginLogsTab', // BURASI DÜZELTİLDİ
+            'errors': 'adminErrorsTab'
+        };
+        
+        // Önce hepsini gizle (varsa)
+        Object.values(tabMap).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
         });
+        
+        // Sonra tıklanan sekmeyi göster (varsa)
+        const activeId = tabMap[target];
+        if (activeId) {
+            const activeEl = document.getElementById(activeId);
+            if (activeEl) activeEl.classList.remove('hidden');
+        }
+        
+        // İlgili veriyi yükle
+        if (target === 'users') loadAdminUsers();
+        if (target === 'logs') loadQueryLogs();
+        if (target === 'settings') loadSystemSettings();
+        if (target === 'stats') loadChart();
+        if (target === 'logins') loadLoginLogs();
+        if (target === 'errors') loadErrorLogs();
+    };
+});
 
         const queryConfig = {
             'tc': { title: 'TC Sorgu', endpoint: 'tc.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
@@ -1080,8 +1052,8 @@
             cfg.f.forEach(f => {
                 form.innerHTML += `
                     <div class="input-group">
-                        <label>${esc(f.l)}</label>
-                        <input id="q_${esc(f.id)}" placeholder="${esc(f.l)}" class="main-input">
+                        <label>${f.l}</label>
+                        <input id="q_${f.id}" placeholder="${f.l}" class="main-input">
                     </div>
                 `;
             });
@@ -1119,31 +1091,44 @@
             });
             if(Object.keys(params).length === 0) return showToast('Lütfen alanları doldurun', 'error');
 
-            // Kredi ön kontrolü (asıl düşme proxy içinde atomik yapılıyor)
             if (currentUser.is_admin !== 1) {
-                if ((currentUser.credits || 0) < CREDIT_PER_QUERY) {
+                if (currentUser.credits === undefined || currentUser.credits < CREDIT_PER_QUERY) {
                     return showToast(`Yetersiz kredi! En az ${CREDIT_PER_QUERY} kredi gerekiyor.`, 'error');
                 }
             }
 
             document.getElementById('runBtn').innerText = 'Bekleyin...';
             document.getElementById('runBtn').disabled = true;
-            cooldownTimer = setTimeout(() => { cooldownTimer = null; }, 3000);
+            cooldownTimer = setTimeout(() => { cooldownTimer = null; }, 3000); // 3 saniye bekleme
+
+            if (currentUser.is_admin !== 1) {
+                const newCredits = currentUser.credits - CREDIT_PER_QUERY;
+                currentUser.credits = newCredits;
+                updateCreditDisplay();
+                
+                const { data: updateData, error: creditErr } = await supabaseClient
+                    .from('profiles')
+                    .update({ credits: newCredits })
+                    .eq('id', currentUser.id)
+                    .select('credits')
+                    .single();
+                
+                if (creditErr) {
+                    currentUser.credits = newCredits + CREDIT_PER_QUERY;
+                    updateCreditDisplay();
+                    document.getElementById('runBtn').innerText = 'Sorgula';
+                    document.getElementById('runBtn').disabled = false;
+                    return showToast('Kredi güncellenemedi: ' + creditErr.message, 'error');
+                }
+                showToast(`Sorgu başlatıldı. ${CREDIT_PER_QUERY} kredi düşüldü.`);
+            }
 
             try {
                 const q = new URLSearchParams({ endpoint: cfg.endpoint, ...params, ...(cfg.extra || {}) }).toString();
-                const { data: { session } } = await supabaseClient.auth.getSession();
-                const res = await fetch(`/api/proxy?${q}`, {
-                    headers: { 'Authorization': `Bearer ${session?.access_token || ''}` }
-                });
+                const res = await fetch(`/api/proxy?${q}`);
                 if (!res.ok) throw new Error(`Sunucu hatası (${res.status}).`);
                 let data;
                 try { data = await res.json(); } catch (jsonErr) { throw new Error('Geçersiz yanıt alındı.'); }
-                // Proxy yeni kredi bakiyesini döndürür
-                if (data._credits !== undefined) {
-                    currentUser.credits = data._credits;
-                    updateCreditDisplay();
-                }
                 if(data.error) throw new Error(data.error);
                 
                 let rows = [];
@@ -1156,6 +1141,7 @@
 
                 if(rows.length === 0) {
                     document.getElementById('resultSummary').innerText = 'Sonuç bulunamadı.';
+                    // BOŞ SONUÇ EKRANI
                     document.getElementById('tableBody').innerHTML = `<tr><td colspan="10" style="text-align:center; padding:40px;"><div style="font-size:50px; margin-bottom:10px;">🔍</div><h3 style="color:var(--text-main); margin-bottom:5px;">Kayıt Bulunamadı</h3><p style="color:var(--text-muted); font-size:13px;">Girdiğiniz bilgilere ait herhangi bir sonuç sistemde yer almıyor.</p></td></tr>`;
                     logQuery(cfg.title, params, 0);
                     return;
@@ -1168,11 +1154,12 @@
                 currentResults = rows;
                 currentColumns = Object.keys(rows[0]);
 
-                let html = '<tr>' + currentColumns.map(k => `<th>${esc(k)}</th>`).join('') + '<th style="text-align:center;">İşlem</th></tr>';
+                let html = '<tr>' + currentColumns.map(k => `<th>${k}</th>`).join('') + '<th style="text-align:center;">İşlem</th></tr>';
                 document.getElementById('tableHead').innerHTML = html;
                 
+                // MOBİL KART DESTEKLİ TABLO & KOPYALAMA GERİ BİLDİRİMİ
                 document.getElementById('tableBody').innerHTML = rows.map((r, i) => {
-                    let tds = currentColumns.map(k => `<td data-label="${esc(k)}">${esc(r[k] || '-')}</td>`).join('');
+                    let tds = currentColumns.map(k => `<td data-label="${k}">${r[k] || '-'}</td>`).join('');
                     let copyBtn = `<td data-label="İşlem" style="text-align:center;"><button onclick='copyRow(this, ${JSON.stringify(r).replace(/'/g, "&#39;")})' style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i class="ph ph-copy" style="font-size:18px;"></i></button></td>`;
                     return `<tr>${tds}${copyBtn}</tr>`;
                 }).join('');
@@ -1263,13 +1250,13 @@
                 
                 tbody.innerHTML = data.map(log => `
                     <tr>
-                        <td data-label="Sorgu Tipi"><span class="log-badge">${esc(log.query_type)}</span></td>
-                        <td data-label="Parametre" style="font-family:monospace; font-size:12px; color:#f59e0b;">${esc(log.query_params || '-')}</td>
+                        <td data-label="Sorgu Tipi"><span class="log-badge">${log.query_type}</span></td>
+                        <td data-label="Parametre" style="font-family:monospace; font-size:12px; color:#f59e0b;">${log.query_params || '-'}</td>
                         <td data-label="Sonuç"><b style="color:${log.result_count > 0 ? '#10b981' : 'var(--text-muted)'};">${log.result_count || 0}</b></td>
                         <td data-label="Tarih" style="color:var(--text-muted); font-size:12px;">${new Date(log.created_at).toLocaleString('tr-TR')}</td>
                     </tr>
                 `).join('');
-            } catch(e) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${esc(e.message)}</td></tr>`; }
+            } catch(e) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${e.message}</td></tr>`; }
         }
 
         // YENİ: HATA LOGLARI YÜKLEME
@@ -1281,12 +1268,12 @@
                 if (!data || data.length === 0) return tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-muted); padding:20px;">Hata kaydı bulunmuyor.</td></tr>';
                 tbody.innerHTML = data.map(log => `
                     <tr>
-                        <td data-label="Kullanıcı"><b>${esc(log.username || 'Bilinmeyen')}</b></td>
-                        <td data-label="Hata" style="color:#ef4444; font-size:12px;">${esc(log.error_message)}</td>
+                        <td data-label="Kullanıcı"><b>${log.username || 'Bilinmeyen'}</b></td>
+                        <td data-label="Hata" style="color:#ef4444; font-size:12px;">${log.error_message}</td>
                         <td data-label="Tarih" style="color:var(--text-muted); font-size:12px;">${new Date(log.created_at).toLocaleString('tr-TR')}</td>
                     </tr>
                 `).join('');
-            } catch(e) { tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${esc(e.message)}</td></tr>`; }
+            } catch(e) { tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${e.message}</td></tr>`; }
         }
 
         // ==================== İSTATİSTİKLER (SUPABASE'DEN) ====================
@@ -1295,13 +1282,13 @@
             try {
                 const { count: totalCount } = await supabaseClient
                     .from('query_logs')
-                    .select('*', { count: 'planned', head: true });
+                    .select('*', { count: 'exact', head: true });
                 
                 const todayStart = new Date();
                 todayStart.setHours(0, 0, 0, 0);
                 const { count: todayCount } = await supabaseClient
                     .from('query_logs')
-                    .select('*', { count: 'planned', head: true })
+                    .select('*', { count: 'exact', head: true })
                     .gte('created_at', todayStart.toISOString());
                 
                 document.getElementById('statTotalQueries').innerText = totalCount || 0;
@@ -1322,7 +1309,7 @@
 
         function loadHistory() {
             const h = JSON.parse(localStorage.getItem(`syncra_hist_${currentUser.id}`) || '[]');
-            document.getElementById('historyList').innerHTML = h.length ? h.map(i => `<div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:12px; margin-bottom:8px; display:flex; justify-content:space-between; font-size:13px;"><span>${esc(i.title)}</span><span style="color:var(--text-muted);">${esc(i.time)}</span></div>`).join('') : '<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:14px;">Geçmiş yok.</div>';
+            document.getElementById('historyList').innerHTML = h.length ? h.map(i => `<div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:12px; margin-bottom:8px; display:flex; justify-content:space-between; font-size:13px;"><span>${i.title}</span><span style="color:var(--text-muted);">${i.time}</span></div>`).join('') : '<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:14px;">Geçmiş yok.</div>';
         }
 
         async function loadRecentLogins() {
@@ -1332,7 +1319,7 @@
                 if(error || !data) return list.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:14px;">Son giriş bilgisi mevcut değil.</div>';
                 list.innerHTML = data.map(u => `
                     <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.03); padding:12px; border-radius:12px;">
-                        <b style="color:var(--text-main); font-size:13px;">${esc(u.username || 'Bilinmeyen')}</b>
+                        <b style="color:var(--text-main); font-size:13px;">${u.username || 'Bilinmeyen'}</b>
                         <span style="color:var(--text-muted); font-size:12px;">${u.last_login ? new Date(u.last_login).toLocaleString('tr-TR') : 'Bilinmiyor'}</span>
                     </div>
                 `).join('');
@@ -1342,22 +1329,22 @@
         async function loadAdminUsers() {
             const { data, error } = await supabaseClient.from('profiles').select('*');
             const tbody = document.getElementById('adminTableBody');
-            if(error) return tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${esc(error.message)}</td></tr>`;
+            if(error) return tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${error.message}</td></tr>`;
             tbody.innerHTML = data.map(u => {
                 const isAdmin = u.is_admin === 1;
                 return `<tr>
-                    <td data-label="Kullanıcı"><b>${esc(u.username || '-')}</b></td>
-                    <td data-label="E-Posta">${esc(u.email || '-')}</td>
+                    <td data-label="Kullanıcı"><b>${u.username || '-'}</b></td>
+                    <td data-label="E-Posta">${u.email || '-'}</td>
                     <td data-label="Kredi"><span class="badge badge-credit">${u.credits || 0} Kredi</span></td>
                     <td data-label="Rol"><span class="badge ${isAdmin?'badge-admin':'badge-free'}">${isAdmin?'Admin':'Free'}</span></td>
                     <td data-label="İşlem">
-                        <button onclick="openCreditModal('${u.id}', '${esc(u.username||'')}', ${u.credits || 0})" style="background:#f59e0b; color:#000; font-size:11px; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; margin-bottom:4px; font-weight:700;">
+                        <button onclick="openCreditModal('${u.id}', '${u.username}', ${u.credits || 0})" style="background:#f59e0b; color:#000; font-size:11px; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; margin-bottom:4px; font-weight:700;">
                             Kredi Değiştir
                         </button>
                         <button onclick="toggleAdmin('${u.id}', ${u.is_admin})" style="color:#fff; font-size:11px; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; background:${isAdmin ? '#ef4444' : '#10b981'}; margin-bottom:4px;">
                             ${isAdmin ? 'Adminliği Al' : 'Admin Yap'}
                         </button>
-                        <button onclick="openPwdModal('${u.id}', '${esc(u.username||'')}')" style="background:var(--btn-light); color:var(--btn-text); font-size:11px; padding:5px 10px; border-radius:8px; border:none; cursor:pointer;">
+                        <button onclick="openPwdModal('${u.id}', '${u.username}')" style="background:var(--btn-light); color:var(--btn-text); font-size:11px; padding:5px 10px; border-radius:8px; border:none; cursor:pointer;">
                             Şifre Değiştir
                         </button>
                     </td>
@@ -1378,15 +1365,15 @@
                 tbody.innerHTML = data.map(log => {
                     const date = new Date(log.created_at).toLocaleString('tr-TR');
                     return `<tr>
-                        <td data-label="Kullanıcı"><b>${esc(log.username || 'Bilinmeyen')}</b></td>
-                        <td data-label="Tip"><span class="log-badge">${esc(log.query_type || '-')}</span></td>
-                        <td data-label="Parametre" style="font-family:monospace; font-size:12px; color:#f59e0b; max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(log.query_params || '-')}</td>
+                        <td data-label="Kullanıcı"><b>${log.username || 'Bilinmeyen'}</b></td>
+                        <td data-label="Tip"><span class="log-badge">${log.query_type || '-'}</span></td>
+                        <td data-label="Parametre" style="font-family:monospace; font-size:12px; color:#f59e0b; max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${log.query_params || '-'}</td>
                         <td data-label="Sonuç"><b style="color:${log.result_count > 0 ? '#10b981' : 'var(--text-muted)'};">${log.result_count || 0} kayıt</b></td>
                         <td data-label="Tarih" style="color:var(--text-muted); font-size:12px;">${date}</td>
                     </tr>`;
                 }).join('');
             } catch(e) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${esc(e.message)}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${e.message}</td></tr>`;
             }
         }
 
@@ -1440,33 +1427,37 @@
                     const ua = log.user_agent || '';
                     const browser = ua.includes('Chrome') ? 'Chrome' : ua.includes('Firefox') ? 'Firefox' : ua.includes('Safari') ? 'Safari' : 'Bilinmiyor';
                     return `<tr>
-                        <td data-label="Kullanıcı"><b>${esc(log.username || 'Bilinmeyen')}</b></td>
-                        <td data-label="IP Adresi" style="font-family:monospace; font-size:12px; color:#60a5fa;">${esc(log.ip_address || 'Bilinmiyor')}</td>
-                        <td data-label="Ülke" style="font-size:12px;">${esc(log.country || 'Bilinmiyor')}</td>
+                        <td data-label="Kullanıcı"><b>${log.username || 'Bilinmeyen'}</b></td>
+                        <td data-label="IP Adresi" style="font-family:monospace; font-size:12px; color:#60a5fa;">${log.ip_address || 'Bilinmiyor'}</td>
+                        <td data-label="Ülke" style="font-size:12px;">${log.country || 'Bilinmiyor'}</td>
                         <td data-label="Tarayıcı" style="font-size:12px;">${browser}</td>
                         <td data-label="Tarih" style="color:var(--text-muted); font-size:12px;">${date}</td>
                     </tr>`;
                 }).join('');
             } catch(e) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${esc(e.message)}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${e.message}</td></tr>`;
             }
         }
 
         async function loadChart() {
             try {
-                const { data, error } = await supabaseClient.rpc('daily_query_stats', { days: 7 });
-                if (error || !data) return;
-
+                const { data } = await supabaseClient.from('query_logs').select('created_at').order('created_at', { ascending: true });
+                if (!data) return;
                 const days = [];
                 const dayCounts = [];
                 for (let i = 6; i >= 0; i--) {
-                    const d = new Date(); d.setDate(d.getDate() - i);
-                    const key = d.toISOString().split('T')[0];
-                    days.push(d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }));
-                    const found = data.find(r => r.gun === key);
-                    dayCounts.push(found ? Number(found.adet) : 0);
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    const dayStr = d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
+                    days.push(dayStr);
+                    const start = new Date(d.setHours(0,0,0,0)).getTime();
+                    const end = new Date(d.setHours(23,59,59,999)).getTime();
+                    const count = data.filter(log => {
+                        const t = new Date(log.created_at).getTime();
+                        return t >= start && t <= end;
+                    }).length;
+                    dayCounts.push(count);
                 }
-
                 const ctx = document.getElementById('queriesChart').getContext('2d');
                 if (queriesChartInstance) queriesChartInstance.destroy();
                 const isLight = document.body.classList.contains('light-mode');
@@ -1481,13 +1472,18 @@
                             data: dayCounts,
                             borderColor: '#3b82f6',
                             backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            borderWidth: 3, tension: 0.4, fill: true,
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
                             pointBackgroundColor: '#3b82f6',
-                            pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
                         }]
                     },
                     options: {
-                        responsive: true, maintainAspectRatio: false,
+                        responsive: true,
+                        maintainAspectRatio: false,
                         plugins: { legend: { labels: { color: textColor, font: { family: 'Inter', weight: 600 } } } },
                         scales: {
                             y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, stepSize: 1 } },
@@ -1527,8 +1523,15 @@
         };
 
         document.getElementById('saveNewPwdBtn').onclick = async () => {
-            showToast('Şifre değiştirme geçici olarak devre dışı. Yakında aktif olacak.', 'error');
-            document.getElementById('pwdModal').classList.remove('show');
+            const newP = document.getElementById('newPasswordInput').value;
+            if(!newP) return showToast('Boş olamaz', 'error');
+            const { error } = await supabaseClient.from('profiles').update({ password: newP }).eq('id', selectedPwdId);
+            if(error) showToast(error.message, 'error');
+            else {
+                showToast('Şifre güncellendi!');
+                document.getElementById('pwdModal').classList.remove('show');
+                loadAdminUsers();
+            }
         };
 
         let selectedCreditId = null;
@@ -1586,7 +1589,7 @@
             if (!/^\d{10}$/.test(phone)) {
                 return showToast('Telefon numarası 10 haneli olmalı (örn: 5551234567).', 'error');
             }
-            cooldownTimer = setTimeout(() => { cooldownTimer = null; }, 5000);
+            cooldownTimer = setTimeout(() => { cooldownTimer = null; }, 5000); // 5 saniye bekleme
             
             const btn = document.getElementById('bomberRunBtn');
             const summary = document.getElementById('bomberSummary');
@@ -1598,12 +1601,7 @@
             resultsDiv.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:14px;">Sunucuya bağlanılıyor...</div>';
             
             try {
-                const { data: { session } } = await supabaseClient.auth.getSession();
-                const response = await fetch(`/api/proxy?action=smsbomber&phone=${phone}&stream=1`, {
-                    headers: { 'Authorization': `Bearer ${session?.access_token || ''}` }
-                });
-                if (response.status === 402) throw new Error('Yetersiz kredi.');
-                if (response.status === 401) throw new Error('Oturum süresi doldu. Lütfen tekrar giriş yapın.');
+                const response = await fetch(`/api/proxy?action=smsbomber&phone=${phone}&stream=1`);
                 if (!response.ok) throw new Error(`Sunucu hatası (${response.status}).`);
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder();
@@ -1636,7 +1634,7 @@
                             const item = document.createElement('div');
                             item.style = `display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); padding:10px 14px; border-radius:10px; font-size:13px; border-left:3px solid ${evt.success ? '#10b981' : '#ef4444'}; animation: fadeIn 0.3s ease;`;
                             item.innerHTML = `
-                                <span style="font-weight:600; text-transform:capitalize; color:var(--text-main);">${esc(evt.service)}</span>
+                                <span style="font-weight:600; text-transform:capitalize; color:var(--text-main);">${evt.service}</span>
                                 <span style="color:${evt.success ? '#10b981' : '#ef4444'}; font-size:11px; font-weight:600;">
                                     ${evt.success ? '✓ Başarılı' : '✗ Başarısız'}
                                 </span>
@@ -1656,7 +1654,7 @@
                 }
             } catch (e) {
                 summary.innerText = 'Hata oluştu.';
-                resultsDiv.innerHTML = `<div style="text-align:center; color:#ef4444; padding:20px; font-size:14px;">${esc(e.message)}</div>`;
+                resultsDiv.innerHTML = `<div style="text-align:center; color:#ef4444; padding:20px; font-size:14px;">${e.message}</div>`;
                 showToast(e.message, 'error');
                 window.logErrorToSupabase(e.message);
             } finally {
@@ -1665,7 +1663,7 @@
             }
         };
 
-        // PWA SERVICE WORKER
+        // PWA SERVICE WORKER (SW dosyası yoksa hata vermesin diye try-catch içinde)
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Hatası:', err));
         }
