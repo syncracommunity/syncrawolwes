@@ -599,6 +599,21 @@
 
     <script>
         let supabaseClient = null;
+        let idleTimer = null;
+function startIdleTimer() {
+  const IDLE = 30 * 60 * 1000; // 30 dakika
+  const reset = () => {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(async () => {
+      await supabaseClient.auth.signOut();
+      showToast('Uzun süre işlem yapılmadı, çıkış yapıldı.', 'error');
+      setTimeout(() => location.reload(), 1200);
+    }, IDLE);
+  };
+  ['mousemove','keydown','click','touchstart','scroll'].forEach(ev =>
+    window.addEventListener(ev, reset, { passive: true }));
+  reset();
+}
         try {
             supabaseClient = window.supabase.createClient(
                 'https://elpnyxhlhoyqmcqkkcsg.supabase.co',
@@ -627,14 +642,21 @@
             });
         }
 
-        window.showToast = function(msg, type='success') {
-            const c = document.getElementById('toast-container');
-            const t = document.createElement('div');
-            t.className = `toast ${type === 'error' ? 'error' : ''}`;
-            t.innerHTML = `<i class="ph ${type === 'error' ? 'ph-warning-circle' : 'ph-check-circle'}" style="color:${type === 'error' ? '#ef4444' : '#10b981'}; font-size:20px;"></i> ${msg}`;
-            c.appendChild(t);
-            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
-        };
+    function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+window.showToast = function(msg, type='success') {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = `toast ${type === 'error' ? 'error' : ''}`;
+    t.innerHTML = `<i class="ph ${type === 'error' ? 'ph-warning-circle' : 'ph-check-circle'}" style="color:${type === 'error' ? '#ef4444' : '#10b981'}; font-size:20px;"></i> <span></span>`;
+    t.querySelector('span').textContent = String(msg);  // XSS-safe
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+};
 
         window.logErrorToSupabase = async function(errorMsg) {
             if (!supabaseClient || !currentUser) return;
@@ -747,35 +769,30 @@
 
         // ==================== GÜNLÜK ÖDÜL ====================
         async function checkDailyReward() {
-            if (!supabaseClient || !currentUser) return;
-            try {
-                const today = new Date().toISOString().split('T')[0];
-                const { data } = await supabaseClient.from('login_logs').select('id').eq('user_id', currentUser.id).gte('created_at', today + 'T00:00:00').limit(1);
-                if (!data || data.length === 0) {
-                    const newCredits = (currentUser.credits || 0) + 50;
-                    await supabaseClient.from('profiles').update({ credits: newCredits }).eq('id', currentUser.id);
-                    currentUser.credits = newCredits;
-                    updateProfileUI();
-                    showToast('🎁 Günlük giriş ödülünüz: +50 Kredi!', 'success');
-                }
-            } catch(e) {}
+    if (!supabaseClient || !currentUser) return;
+    try {
+        const { data, error } = await supabaseClient.rpc('claim_daily_reward');
+        if (error) return;
+        if (data && data[0] && data[0].claimed) {
+            currentUser.credits = data[0].new_balance;
+            updateProfileUI();
+            showToast('🎁 Günlük giriş ödülünüz: +50 Kredi!', 'success');
         }
+    } catch(e) {}
+}
 
         // ==================== ÇEVRİMİÇİ SAYACI ====================
         async function updateLiveUserCount() {
-            if (!supabaseClient) return;
-            try {
-                const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-                const { count } = await supabaseClient
-                    .from('profiles')
-                    .select('*', { count: 'exact', head: true })
-                    .gte('last_login', fiveMinAgo);
-                const displayCount = (count && count > 0) ? count : 1;
-                document.getElementById('liveUserCount').innerText = displayCount;
-            } catch(e) {
-                document.getElementById('liveUserCount').innerText = '1';
-            }
+    if (!supabaseClient) return;
+    try {
+        const { data, error } = await supabaseClient.rpc('online_user_count');
+        if (!error && data !== null) {
+            document.getElementById('liveUserCount').innerText = data;
         }
+    } catch(e) {
+        document.getElementById('liveUserCount').innerText = '1';
+    }
+}
         function startLiveUserPolling() {
             if (liveUserInterval) clearInterval(liveUserInterval);
             updateLiveUserCount();
@@ -877,13 +894,18 @@
                     const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', data.user.id).single();
                     loadApp(profile || { id: data.user.id, username: email.split('@')[0], email: email, is_admin: 0, credits: 500 });
                 } else {
-                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
-                    if (error) throw error;
-                    if (data.user) {
-                        await supabaseClient.from('profiles').insert([{ 
-                            id: data.user.id, username: username, email: email, password: password, is_admin: 0, credits: 500 
-                        }]);
-                    }
+                   const { data, error } = await supabaseClient.auth.signUp({ email, password });
+if (error) throw error;
+if (data.user) {
+  const { error: profErr } = await supabaseClient.from('profiles').insert([{ 
+    id: data.user.id,
+    username: esc(username).slice(0, 50),
+    email: email,
+    is_admin: 0,
+    credits: 500
+}]);
+if (profErr) throw profErr;
+}
                     showToast('Kayıt başarılı! Giriş yapılıyor...');
                     setTimeout(() => {
                         loadApp({ id: data.user.id, username: username, email: email, is_admin: 0, credits: 500 });
@@ -915,7 +937,11 @@
             loadHistory();
             loadRecentLogins();
             refreshStats();
-            startLiveUserPolling();
+            startLiveUserPolling(); // last_seen heartbeat
+const heartbeat = setInterval(() => {
+    supabaseClient.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(()=>{},()=>{});
+}, 60_000);
+// (sayfa kapanınca otomatik durur, gerek yoksa clearInterval(heartbeat))
             startCreditSync();
             setupRealtimeAnnouncement(); // Gerçek zamanlı duyuru dinleyicisi
             
@@ -926,6 +952,7 @@
             } else {
                 document.getElementById('adminNav').classList.add('hidden');
             }
+            startIdleTimer();
         }
 
         function updateProfileUI() {
@@ -1101,34 +1128,29 @@
             document.getElementById('runBtn').disabled = true;
             cooldownTimer = setTimeout(() => { cooldownTimer = null; }, 3000); // 3 saniye bekleme
 
-            if (currentUser.is_admin !== 1) {
-                const newCredits = currentUser.credits - CREDIT_PER_QUERY;
-                currentUser.credits = newCredits;
-                updateCreditDisplay();
-                
-                const { data: updateData, error: creditErr } = await supabaseClient
-                    .from('profiles')
-                    .update({ credits: newCredits })
-                    .eq('id', currentUser.id)
-                    .select('credits')
-                    .single();
-                
-                if (creditErr) {
-                    currentUser.credits = newCredits + CREDIT_PER_QUERY;
-                    updateCreditDisplay();
-                    document.getElementById('runBtn').innerText = 'Sorgula';
-                    document.getElementById('runBtn').disabled = false;
-                    return showToast('Kredi güncellenemedi: ' + creditErr.message, 'error');
-                }
-                showToast(`Sorgu başlatıldı. ${CREDIT_PER_QUERY} kredi düşüldü.`);
-            }
-
+            // Kredi düşme artık proxy içinde atomik olarak yapılıyor.
+// Frontend'de sadece ön kontrol:
+if (currentUser.is_admin !== 1) {
+    if ((currentUser.credits || 0) < CREDIT_PER_QUERY) {
+        document.getElementById('runBtn').innerText = 'Sorgula';
+        document.getElementById('runBtn').disabled = false;
+        return showToast(`Yetersiz kredi! En az ${CREDIT_PER_QUERY} kredi gerekiyor.`, 'error');
+    }
+}
             try {
                 const q = new URLSearchParams({ endpoint: cfg.endpoint, ...params, ...(cfg.extra || {}) }).toString();
-                const res = await fetch(`/api/proxy?${q}`);
+                const { data: { session } } = await supabaseClient.auth.getSession();
+const res = await fetch(`/api/proxy?${q}`, {
+    headers: { 'Authorization': `Bearer ${session?.access_token || ''}` }
+});
                 if (!res.ok) throw new Error(`Sunucu hatası (${res.status}).`);
                 let data;
                 try { data = await res.json(); } catch (jsonErr) { throw new Error('Geçersiz yanıt alındı.'); }
+                // Proxy yeni kredi bakiyesini döndürür → senkronize et
+if (data._credits !== undefined) {
+    currentUser.credits = data._credits;
+    updateCreditDisplay();
+}
                 if(data.error) throw new Error(data.error);
                 
                 let rows = [];
@@ -1439,10 +1461,53 @@
             }
         }
 
-        async function loadChart() {
-            try {
-                const { data } = await supabaseClient.from('query_logs').select('created_at').order('created_at', { ascending: true });
-                if (!data) return;
+       async function loadChart() {
+    try {
+        // SQL fonksiyonu sadece 7 günün sayılarını döndürür — tüm tablo çekilmez
+        const { data, error } = await supabaseClient.rpc('daily_query_stats', { days: 7 });
+        if (error || !data) return;
+
+        const days = [];
+        const dayCounts = [];
+        // SQL'den gelen günleri sırayla doldur (boş günler 0)
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date(); d.setDate(d.getDate() - i);
+            const key = d.toISOString().split('T')[0];
+            days.push(d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }));
+            const found = data.find(r => r.gun === key);
+            dayCounts.push(found ? Number(found.adet) : 0);
+        }
+
+        const ctx = document.getElementById('queriesChart').getContext('2d');
+        if (queriesChartInstance) queriesChartInstance.destroy();
+        const isLight = document.body.classList.contains('light-mode');
+        const gridColor = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+        const textColor = isLight ? '#4b5563' : '#8b8f97';
+        queriesChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: days,
+                datasets: [{
+                    label: 'Günlük Sorgu Sayısı',
+                    data: dayCounts,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 3, tension: 0.4, fill: true,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: textColor, font: { family: 'Inter', weight: 600 } } } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, stepSize: 1 } },
+                    x: { grid: { display: false }, ticks: { color: textColor } }
+                }
+            }
+        });
+    } catch(e) { console.error('Grafik hatası:', e); }
+}
                 const days = [];
                 const dayCounts = [];
                 for (let i = 6; i >= 0; i--) {
@@ -1523,16 +1588,9 @@
         };
 
         document.getElementById('saveNewPwdBtn').onclick = async () => {
-            const newP = document.getElementById('newPasswordInput').value;
-            if(!newP) return showToast('Boş olamaz', 'error');
-            const { error } = await supabaseClient.from('profiles').update({ password: newP }).eq('id', selectedPwdId);
-            if(error) showToast(error.message, 'error');
-            else {
-                showToast('Şifre güncellendi!');
-                document.getElementById('pwdModal').classList.remove('show');
-                loadAdminUsers();
-            }
-        };
+    showToast('Şifre değiştirme geçici olarak devre dışı. Yakında aktif olacak.', 'error');
+    document.getElementById('pwdModal').classList.remove('show');
+};
 
         let selectedCreditId = null;
         window.openCreditModal = function(id, username, currentCredits) {
@@ -1601,7 +1659,12 @@
             resultsDiv.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:14px;">Sunucuya bağlanılıyor...</div>';
             
             try {
-                const response = await fetch(`/api/proxy?action=smsbomber&phone=${phone}&stream=1`);
+                const { data: { session } } = await supabaseClient.auth.getSession();
+const response = await fetch(`/api/proxy?action=smsbomber&phone=${phone}&stream=1`, {
+    headers: { 'Authorization': `Bearer ${session?.access_token || ''}` }
+});
+if (response.status === 402) throw new Error('Yetersiz kredi.');
+if (response.status === 401) throw new Error('Oturum süresi doldu. Lütfen tekrar giriş yapın.');
                 if (!response.ok) throw new Error(`Sunucu hatası (${response.status}).`);
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder();
@@ -1667,6 +1730,23 @@
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Hatası:', err));
         }
+        // ══════════ GÜVENLİ YARDIMCILAR ══════════
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function showToastSafe(msg, type='success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type === 'error' ? 'error' : ''}`;
+  t.innerHTML = `<i class="ph ${type==='error'?'ph-warning-circle':'ph-check-circle'}" style="color:${type==='error'?'#ef4444':'#10b981'};font-size:20px"></i> <span></span>`;
+  t.querySelector('span').textContent = String(msg);
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
+}
+window.showToast = showToastSafe;
     </script>
 </body>
 </html>
