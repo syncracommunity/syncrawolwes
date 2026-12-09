@@ -1125,7 +1125,10 @@
 
             try {
                 const q = new URLSearchParams({ endpoint: cfg.endpoint, ...params, ...(cfg.extra || {}) }).toString();
-                const res = await fetch(`/api/proxy?${q}`);
+                const { data: { session } } = await supabaseClient.auth.getSession();
+const res = await fetch(`/api/proxy?${q}`, {
+    headers: { 'Authorization': `Bearer ${session?.access_token || ''}` }
+});
                 if (!res.ok) throw new Error(`Sunucu hatası (${res.status}).`);
                 let data;
                 try { data = await res.json(); } catch (jsonErr) { throw new Error('Geçersiz yanıt alındı.'); }
