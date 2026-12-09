@@ -2,7 +2,8 @@
   "name": "syncra-web",
   "version": "1.0.0",
   "description": "Syncra Cloud Sorgu Paneli",
-  "engines": {
-    "node": "26.x"
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
   }
 }
