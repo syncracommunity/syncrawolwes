@@ -279,13 +279,14 @@
     <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">Bakım Çalışması</h2>
     <p id="maintenance-msg" style="color: var(--text-muted); font-size: 16px;">Sistem şu anda bakımda.</p>
     <div id="countdown-timer">Hesaplanıyor...</div>
-
-    <!-- YENİ: Yönetici Girişi Butonu -->
-    <button id="adminLoginBtn" style="position:fixed; top:20px; right:20px; z-index:100000; background:var(--card-bg); border:1px solid var(--border-color); color:var(--text-main); padding:12px 20px; border-radius:16px; font-weight:700; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:8px; backdrop-filter:blur(10px); transition:0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-        <i class="ph ph-shield-check"></i> Yönetici Girişi
-    </button>
 </div>
-<!-- YENİ: Yönetici Giriş Modalı -->
+
+<!-- Yönetici Girişi Butonu (bakım ekranı dışında, her zaman DOM'da) -->
+<button id="adminLoginBtn" onclick="openAdminLoginModal()" style="position:fixed; top:20px; right:20px; z-index:1000000; background:var(--card-bg); border:1px solid var(--border-color); color:var(--text-main); padding:12px 20px; border-radius:16px; font-weight:700; font-size:14px; cursor:pointer; display:none; align-items:center; gap:8px; backdrop-filter:blur(10px); transition:0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+    <i class="ph ph-shield-check"></i> Yönetici Girişi
+</button>
+
+<!-- Yönetici Giriş Modalı -->
 <div class="modal-overlay" id="adminLoginModal">
     <div class="modal-box" style="max-width:420px;">
         <div style="width:70px; height:70px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); border-radius:20px; display:grid; place-items:center; margin:0 auto 20px; font-size:34px; color:#ef4444;">
@@ -304,7 +305,7 @@
         </div>
 
         <div style="display:flex; gap:12px;">
-            <button style="flex:1; background:transparent; border:1px solid var(--border-color); color:var(--text-main); padding:14px; border-radius:16px; font-weight:600; cursor:pointer;" id="adminLoginCancelBtn">İptal</button>
+            <button style="flex:1; background:transparent; border:1px solid var(--border-color); color:var(--text-main); padding:14px; border-radius:16px; font-weight:600; cursor:pointer;" onclick="closeAdminLoginModal()">İptal</button>
             <button style="flex:1; background:var(--btn-light); color:var(--btn-text); border:none; padding:14px; border-radius:16px; font-weight:700; cursor:pointer;" id="adminLoginSubmitBtn">Giriş Yap</button>
         </div>
     </div>
@@ -744,6 +745,7 @@
         }
 
        // ==================== BAKIM MODU ====================
+// ==================== BAKIM MODU ====================
 async function checkMaintenance() {
     if (!supabaseClient) return false;
     try {
@@ -760,13 +762,12 @@ async function checkMaintenance() {
             if (data.maintenance_end) {
                 const endTime = new Date(data.maintenance_end).getTime();
                 if (!isNaN(endTime) && Date.now() >= endTime) {
-                    // Bakım süresi dolmuş -> veritabanında kapat
                     await supabaseClient
                         .from('site_settings')
                         .update({ maintenance_mode: false })
                         .eq('id', 1);
-
                     document.getElementById('maintenance-screen').style.display = 'none';
+                    document.getElementById('adminLoginBtn').style.display = 'none';
                     if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval = null; }
                     return false;
                 }
@@ -776,6 +777,7 @@ async function checkMaintenance() {
                 document.getElementById('maintenance-msg').innerText =
                     data.maintenance_message || 'Sistem şu anda bakımda.';
                 document.getElementById('maintenance-screen').style.display = 'flex';
+                document.getElementById('adminLoginBtn').style.display = 'flex';
                 document.getElementById('auth-screen').style.display = 'none';
                 document.getElementById('main-content').style.display = 'none';
                 document.getElementById('sidebar').style.display = 'none';
@@ -791,7 +793,6 @@ async function checkMaintenance() {
                                 clearInterval(maintenanceInterval);
                                 maintenanceInterval = null;
                                 document.getElementById('countdown-timer').innerText = 'Bakım tamamlandı, yönlendiriliyorsunuz...';
-                                // Bakımı kapat ve sayfayı yenile
                                 supabaseClient
                                     .from('site_settings')
                                     .update({ maintenance_mode: false })
@@ -819,11 +820,11 @@ async function checkMaintenance() {
         }
 
         document.getElementById('maintenance-screen').style.display = 'none';
+        document.getElementById('adminLoginBtn').style.display = 'none';
         if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval = null; }
     } catch (e) { console.error('[Bakım] Hata:', e); }
     return false;
 }
-
 
         // ==================== ÇEVRİMİÇİ SAYACI ====================
         async function updateLiveUserCount() {
@@ -966,7 +967,12 @@ async function checkMaintenance() {
 
         async function loadApp(profile) {
             currentUser = profile;
-            
+                // Admin ise bakım ekranını ve butonu her durumda kapat
+    if (profile && profile.is_admin === 1) {
+        document.getElementById('maintenance-screen').style.display = 'none';
+        document.getElementById('adminLoginBtn').style.display = 'none';
+        if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval = null; }
+    }
             const isMaintenance = await checkMaintenance();
             if (isMaintenance && profile.is_admin !== 1) return;
 
@@ -1757,14 +1763,15 @@ const res = await fetch(`/api/proxy?${q}`, {
             navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Hatası:', err));
         }
         // ==================== BAKIM EKRANI YÖNETİCİ GİRİŞİ ====================
-document.getElementById('adminLoginBtn').onclick = () => {
-    document.getElementById('adminLoginError').classList.add('hidden');
+window.openAdminLoginModal = function() {
+    const errEl = document.getElementById('adminLoginError');
+    if (errEl) errEl.classList.add('hidden');
     document.getElementById('adminLoginEmail').value = '';
     document.getElementById('adminLoginPassword').value = '';
     document.getElementById('adminLoginModal').classList.add('show');
 };
 
-document.getElementById('adminLoginCancelBtn').onclick = () => {
+window.closeAdminLoginModal = function() {
     document.getElementById('adminLoginModal').classList.remove('show');
 };
 
@@ -1797,7 +1804,6 @@ document.getElementById('adminLoginSubmitBtn').onclick = async () => {
         if (profErr || !profile) throw new Error('Profil bilgisi alınamadı.');
 
         if (profile.is_admin !== 1) {
-            // Admin değil -> çıkış yap ve uyar
             await supabaseClient.auth.signOut();
             errEl.textContent = 'Bu hesap yönetici değil.';
             errEl.classList.remove('hidden');
@@ -1807,12 +1813,11 @@ document.getElementById('adminLoginSubmitBtn').onclick = async () => {
         // Admin girişi başarılı
         document.getElementById('adminLoginModal').classList.remove('show');
         document.getElementById('maintenance-screen').style.display = 'none';
+        document.getElementById('adminLoginBtn').style.display = 'none';
         if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval = null; }
 
-        // Son giriş bilgisini güncelle
         supabaseClient.from('profiles').update({ last_login: new Date() }).eq('id', data.user.id).then(() => {});
 
-        // Uygulamayı yükle
         loadApp(profile);
         showToast('Yönetici olarak giriş yapıldı. Bakım modu senin için devre dışı.', 'success');
     } catch (e) {
