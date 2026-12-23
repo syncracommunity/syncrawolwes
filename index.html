@@ -275,12 +275,40 @@
     </div>
 
     <div id="maintenance-screen">
-        <i class="ph ph-wrench"></i>
-        <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">Bakım Çalışması</h2>
-        <p id="maintenance-msg" style="color: var(--text-muted); font-size: 16px;">Sistem şu anda bakımda.</p>
-        <div id="countdown-timer">Hesaplanıyor...</div>
-    </div>
+    <i class="ph ph-wrench"></i>
+    <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">Bakım Çalışması</h2>
+    <p id="maintenance-msg" style="color: var(--text-muted); font-size: 16px;">Sistem şu anda bakımda.</p>
+    <div id="countdown-timer">Hesaplanıyor...</div>
 
+    <!-- YENİ: Yönetici Girişi Butonu -->
+    <button id="adminLoginBtn" style="position:fixed; top:20px; right:20px; z-index:100000; background:var(--card-bg); border:1px solid var(--border-color); color:var(--text-main); padding:12px 20px; border-radius:16px; font-weight:700; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:8px; backdrop-filter:blur(10px); transition:0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        <i class="ph ph-shield-check"></i> Yönetici Girişi
+    </button>
+</div>
+<!-- YENİ: Yönetici Giriş Modalı -->
+<div class="modal-overlay" id="adminLoginModal">
+    <div class="modal-box" style="max-width:420px;">
+        <div style="width:70px; height:70px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); border-radius:20px; display:grid; place-items:center; margin:0 auto 20px; font-size:34px; color:#ef4444;">
+            <i class="ph ph-shield-check"></i>
+        </div>
+        <h3 style="font-size:20px; font-weight:700; color:var(--text-main); margin-bottom:8px;">Yönetici Girişi</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">Bakım modunu aşmak için yönetici hesabınla giriş yap.</p>
+
+        <div id="adminLoginError" class="hidden" style="color:#ef4444; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); border-radius:12px; padding:12px; font-size:13px; margin-bottom:15px;"></div>
+
+        <div class="input-group" style="margin-bottom:12px;">
+            <input type="email" id="adminLoginEmail" class="main-input" placeholder="E-posta">
+        </div>
+        <div class="input-group" style="margin-bottom:20px;">
+            <input type="password" id="adminLoginPassword" class="main-input" placeholder="Şifre">
+        </div>
+
+        <div style="display:flex; gap:12px;">
+            <button style="flex:1; background:transparent; border:1px solid var(--border-color); color:var(--text-main); padding:14px; border-radius:16px; font-weight:600; cursor:pointer;" id="adminLoginCancelBtn">İptal</button>
+            <button style="flex:1; background:var(--btn-light); color:var(--btn-text); border:none; padding:14px; border-radius:16px; font-weight:700; cursor:pointer;" id="adminLoginSubmitBtn">Giriş Yap</button>
+        </div>
+    </div>
+</div>
     <div id="auth-screen">
         <div class="auth-modal">
             <button class="auth-close-btn" onclick="document.getElementById('auth-screen').style.display='none'"><i class="ph ph-x"></i></button>
@@ -1728,6 +1756,73 @@ const res = await fetch(`/api/proxy?${q}`, {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW Hatası:', err));
         }
+        // ==================== BAKIM EKRANI YÖNETİCİ GİRİŞİ ====================
+document.getElementById('adminLoginBtn').onclick = () => {
+    document.getElementById('adminLoginError').classList.add('hidden');
+    document.getElementById('adminLoginEmail').value = '';
+    document.getElementById('adminLoginPassword').value = '';
+    document.getElementById('adminLoginModal').classList.add('show');
+};
+
+document.getElementById('adminLoginCancelBtn').onclick = () => {
+    document.getElementById('adminLoginModal').classList.remove('show');
+};
+
+document.getElementById('adminLoginSubmitBtn').onclick = async () => {
+    const errEl = document.getElementById('adminLoginError');
+    const email = document.getElementById('adminLoginEmail').value.trim();
+    const password = document.getElementById('adminLoginPassword').value.trim();
+    errEl.classList.add('hidden');
+
+    if (!email || !password) {
+        errEl.textContent = 'Lütfen e-posta ve şifreni gir.';
+        errEl.classList.remove('hidden');
+        return;
+    }
+
+    const btn = document.getElementById('adminLoginSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Kontrol ediliyor...';
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        const { data: profile, error: profErr } = await supabaseClient
+            .from('profiles')
+            .select('*')
+            .eq('id', data.user.id)
+            .single();
+
+        if (profErr || !profile) throw new Error('Profil bilgisi alınamadı.');
+
+        if (profile.is_admin !== 1) {
+            // Admin değil -> çıkış yap ve uyar
+            await supabaseClient.auth.signOut();
+            errEl.textContent = 'Bu hesap yönetici değil.';
+            errEl.classList.remove('hidden');
+            return;
+        }
+
+        // Admin girişi başarılı
+        document.getElementById('adminLoginModal').classList.remove('show');
+        document.getElementById('maintenance-screen').style.display = 'none';
+        if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval = null; }
+
+        // Son giriş bilgisini güncelle
+        supabaseClient.from('profiles').update({ last_login: new Date() }).eq('id', data.user.id).then(() => {});
+
+        // Uygulamayı yükle
+        loadApp(profile);
+        showToast('Yönetici olarak giriş yapıldı. Bakım modu senin için devre dışı.', 'success');
+    } catch (e) {
+        errEl.textContent = e.message || 'Giriş başarısız.';
+        errEl.classList.remove('hidden');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Giriş Yap';
+    }
+};
     </script>
 </body>
 </html>
