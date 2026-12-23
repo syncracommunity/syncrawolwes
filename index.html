@@ -459,11 +459,16 @@
                             <label>Bakım Modu Mesajı</label>
                             <input type="text" id="settingsMaintenanceMsg" class="main-input">
                         </div>
-                        <!-- YENİ: BAKIM BİTİŞ TARİHİ ALANI -->
-                        <div class="input-group" style="margin-bottom:20px;">
-                            <label>Bakım Bitiş Tarihi (Geri Sayım İçin)</label>
-                            <input type="datetime-local" id="settingsMaintenanceEnd" class="main-input">
-                        </div>
+                       <div class="input-group" style="margin-bottom:20px;">
+    <label>Bakım Süresi (Gün ve Saat)</label>
+    <div style="display:flex; gap:10px;">
+        <input type="number" id="settingsMaintenanceDays" class="main-input" min="0" step="1" placeholder="Gün (örn: 1)" style="flex:1;">
+        <input type="number" id="settingsMaintenanceHours" class="main-input" min="0" step="1" placeholder="Saat (örn: 12)" style="flex:1;">
+    </div>
+    <span style="font-size:12px; color:var(--text-muted); margin-top:6px; display:block;">
+        Bakım modu açıkken bu süre sonunda otomatik olarak kapanır. (0 gün 0 saat = süresiz)
+    </span>
+</div>
                         <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px; background:rgba(255,255,255,0.05); padding:15px; border-radius:16px; border:1px solid var(--border-color);">
                             <input type="checkbox" id="settingsMaintenanceToggle" style="width:20px; height:20px; cursor:pointer;">
                             <label for="settingsMaintenanceToggle" style="cursor:pointer; font-weight:600; color:var(--text-main);">Bakım Modunu Aktif Et (Site Kapanır)</label>
@@ -710,56 +715,87 @@
                 }).subscribe();
         }
 
-        // ==================== BAKIM MODU ====================
-        async function checkMaintenance() {
-            if (!supabaseClient) return false;
-            try {
-                const { data } = await supabaseClient.from('site_settings').select('maintenance_mode, maintenance_message, maintenance_end').eq('id', 1).single();
-                if (data && data.maintenance_mode) {
-                    const isAdmin = currentUser && currentUser.is_admin === 1;
-                    if (!isAdmin) {
-                        document.getElementById('maintenance-msg').innerText = data.maintenance_message || 'Sistem şu anda bakımda.';
-                        document.getElementById('maintenance-screen').style.display = 'flex';
-                        document.getElementById('auth-screen').style.display = 'none';
-                        document.getElementById('main-content').style.display = 'none';
-                        document.getElementById('sidebar').style.display = 'none';
-                        
-                        if (data.maintenance_end) {
-                            if(maintenanceInterval) clearInterval(maintenanceInterval);
-                            const endTime = new Date(data.maintenance_end).getTime();
-                            maintenanceInterval = setInterval(() => {
-                                const distance = endTime - new Date().getTime();
-                                if (distance < 0) { clearInterval(maintenanceInterval); location.reload(); return; }
-                                const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                                const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                                const s = Math.floor((distance % (1000 * 60)) / 1000);
-                                document.getElementById('countdown-timer').innerText = `Bakımın Sona Ermesine: ${h}s ${m}d ${s}sn`;
-                            }, 1000);
-                        } else { document.getElementById('countdown-timer').innerText = ''; }
-                        return true;
-                    }
+       // ==================== BAKIM MODU ====================
+async function checkMaintenance() {
+    if (!supabaseClient) return false;
+    try {
+        const { data } = await supabaseClient
+            .from('site_settings')
+            .select('maintenance_mode, maintenance_message, maintenance_end')
+            .eq('id', 1)
+            .single();
+
+        if (data && data.maintenance_mode) {
+            const isAdmin = currentUser && currentUser.is_admin === 1;
+
+            // Süre bitmişse bakımı otomatik kapat
+            if (data.maintenance_end) {
+                const endTime = new Date(data.maintenance_end).getTime();
+                if (!isNaN(endTime) && Date.now() >= endTime) {
+                    // Bakım süresi dolmuş -> veritabanında kapat
+                    await supabaseClient
+                        .from('site_settings')
+                        .update({ maintenance_mode: false })
+                        .eq('id', 1);
+
+                    document.getElementById('maintenance-screen').style.display = 'none';
+                    if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval = null; }
+                    return false;
                 }
-                document.getElementById('maintenance-screen').style.display = 'none';
-                if(maintenanceInterval) clearInterval(maintenanceInterval);
-            } catch(e) {}
-            return false;
+            }
+
+            if (!isAdmin) {
+                document.getElementById('maintenance-msg').innerText =
+                    data.maintenance_message || 'Sistem şu anda bakımda.';
+                document.getElementById('maintenance-screen').style.display = 'flex';
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('main-content').style.display = 'none';
+                document.getElementById('sidebar').style.display = 'none';
+
+                if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval = null; }
+
+                if (data.maintenance_end) {
+                    const endTime = new Date(data.maintenance_end).getTime();
+                    if (!isNaN(endTime)) {
+                        const tick = () => {
+                            const distance = endTime - Date.now();
+                            if (distance <= 0) {
+                                clearInterval(maintenanceInterval);
+                                maintenanceInterval = null;
+                                document.getElementById('countdown-timer').innerText = 'Bakım tamamlandı, yönlendiriliyorsunuz...';
+                                // Bakımı kapat ve sayfayı yenile
+                                supabaseClient
+                                    .from('site_settings')
+                                    .update({ maintenance_mode: false })
+                                    .eq('id', 1)
+                                    .then(() => location.reload());
+                                return;
+                            }
+                            const g = Math.floor(distance / (1000 * 60 * 60 * 24));
+                            const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                            const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                            const s = Math.floor((distance % (1000 * 60)) / 1000);
+                            document.getElementById('countdown-timer').innerText =
+                                `Bakımın Sona Ermesine: ${g}g ${h}s ${m}d ${s}sn`;
+                        };
+                        tick();
+                        maintenanceInterval = setInterval(tick, 1000);
+                    } else {
+                        document.getElementById('countdown-timer').innerText = '';
+                    }
+                } else {
+                    document.getElementById('countdown-timer').innerText = '';
+                }
+                return true;
+            }
         }
 
-        // ==================== GÜNLÜK ÖDÜL ====================
-        async function checkDailyReward() {
-            if (!supabaseClient || !currentUser) return;
-            try {
-                const today = new Date().toISOString().split('T')[0];
-                const { data } = await supabaseClient.from('login_logs').select('id').eq('user_id', currentUser.id).gte('created_at', today + 'T00:00:00').limit(1);
-                if (!data || data.length === 0) {
-                    const newCredits = (currentUser.credits || 0) + 50;
-                    await supabaseClient.from('profiles').update({ credits: newCredits }).eq('id', currentUser.id);
-                    currentUser.credits = newCredits;
-                    updateProfileUI();
-                    showToast('🎁 Günlük giriş ödülünüz: +50 Kredi!', 'success');
-                }
-            } catch(e) {}
-        }
+        document.getElementById('maintenance-screen').style.display = 'none';
+        if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval = null; }
+    } catch (e) { console.error('[Bakım] Hata:', e); }
+    return false;
+}
+
 
         // ==================== ÇEVRİMİÇİ SAYACI ====================
         async function updateLiveUserCount() {
@@ -919,7 +955,7 @@
             startCreditSync();
             setupRealtimeAnnouncement(); // Gerçek zamanlı duyuru dinleyicisi
             
-            setTimeout(() => { checkAnnouncement(); checkDailyReward(); }, 500);
+            setTimeout(() => { checkAnnouncement(); }, 500);
             
             if (currentUser.is_admin === 1) {
                 document.getElementById('adminNav').classList.remove('hidden');
@@ -1381,39 +1417,61 @@ const res = await fetch(`/api/proxy?${q}`, {
         }
 
         async function loadSystemSettings() {
-            const { data } = await supabaseClient.from('site_settings').select('*').eq('id', 1).single();
-            if (data) {
-                document.getElementById('settingsAnnouncement').value = data.announcement || '';
-                document.getElementById('settingsMaintenanceMsg').value = data.maintenance_message || '';
-                document.getElementById('settingsMaintenanceToggle').checked = data.maintenance_mode;
-                document.getElementById('settingsMaintenanceEnd').value = data.maintenance_end ? new Date(data.maintenance_end).toISOString().slice(0, 16) : '';
+    const { data } = await supabaseClient.from('site_settings').select('*').eq('id', 1).single();
+    if (data) {
+        document.getElementById('settingsAnnouncement').value = data.announcement || '';
+        document.getElementById('settingsMaintenanceMsg').value = data.maintenance_message || '';
+        document.getElementById('settingsMaintenanceToggle').checked = data.maintenance_mode;
+
+        // Kalan süreyi gün + saat olarak hesapla
+        let days = 0, hours = 0;
+        if (data.maintenance_end) {
+            const diff = new Date(data.maintenance_end).getTime() - Date.now();
+            if (diff > 0) {
+                days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
             }
         }
+        document.getElementById('settingsMaintenanceDays').value = days || '';
+        document.getElementById('settingsMaintenanceHours').value = hours || '';
+    }
+}
 
-        document.getElementById('saveSystemSettings').onclick = async () => {
-            const announcement = document.getElementById('settingsAnnouncement').value.trim();
-            const maintenanceMsg = document.getElementById('settingsMaintenanceMsg').value.trim();
-            const maintenanceMode = document.getElementById('settingsMaintenanceToggle').checked;
-            const maintenanceEnd = document.getElementById('settingsMaintenanceEnd').value;
+       document.getElementById('saveSystemSettings').onclick = async () => {
+    const announcement = document.getElementById('settingsAnnouncement').value.trim();
+    const maintenanceMsg = document.getElementById('settingsMaintenanceMsg').value.trim();
+    const maintenanceMode = document.getElementById('settingsMaintenanceToggle').checked;
+    const days = parseInt(document.getElementById('settingsMaintenanceDays').value) || 0;
+    const hours = parseInt(document.getElementById('settingsMaintenanceHours').value) || 0;
 
-            const { error } = await supabaseClient.from('site_settings').update({
-                announcement: announcement || null,
-                maintenance_message: maintenanceMsg || 'Sistem şu anda bakımda.',
-                maintenance_mode: maintenanceMode,
-                maintenance_end: maintenanceEnd ? new Date(maintenanceEnd).toISOString() : null
-            }).eq('id', 1);
+    let maintenanceEnd = null;
+    if (maintenanceMode && (days > 0 || hours > 0)) {
+        const endDate = new Date();
+        endDate.setDate(endDate.getDate() + days);
+        endDate.setHours(endDate.getHours() + hours);
+        maintenanceEnd = endDate.toISOString();
+    }
 
-            if (error) {
-                showToast('Ayarlar kaydedilemedi: ' + error.message, 'error');
-            } else {
-                showToast('Sistem ayarları güncellendi!');
-                sessionStorage.removeItem('syncra_announcement_closed');
-                if (announcement !== '') {
-                    document.getElementById('announcement-modal-text').innerText = announcement;
-                    document.getElementById('announcement-modal').classList.add('show');
-                }
-            }
-        };
+    const { error } = await supabaseClient.from('site_settings').update({
+        announcement: announcement || null,
+        maintenance_message: maintenanceMsg || 'Sistem şu anda bakımda.',
+        maintenance_mode: maintenanceMode,
+        maintenance_end: maintenanceEnd
+    }).eq('id', 1);
+
+    if (error) {
+        showToast('Ayarlar kaydedilemedi: ' + error.message, 'error');
+    } else {
+        showToast('Sistem ayarları güncellendi!');
+        sessionStorage.removeItem('syncra_announcement_closed');
+        if (announcement !== '') {
+            document.getElementById('announcement-modal-text').innerText = announcement;
+            document.getElementById('announcement-modal').classList.add('show');
+        }
+        // Bakım modu açıldıysa admin dışındaki kullanıcılar için hemen uygula
+        if (maintenanceMode) checkMaintenance();
+    }
+};
 
         async function loadLoginLogs() {
             const tbody = document.getElementById('adminLoginLogsBody');
