@@ -189,26 +189,29 @@ module.exports = async (req, res) => {
     console.log('[PROXY] ANON_KEY var mı:', !!ANON_KEY);
     console.log('[PROXY] SERVICE_KEY var mı:', !!SERVICE_KEY);
 
-    const userClient = createClient(SUPABASE_URL, ANON_KEY, {
-      global: { headers: { Authorization: `Bearer ${token}` } }
-    });
-    const { data: { user }, error: userErr } = await userClient.auth.getUser();
+   const userClient = createClient(SUPABASE_URL, ANON_KEY);
+const { data: { user }, error: userErr } = await userClient.auth.getUser(token);
     console.log('[PROXY] getUser:', { userId: user?.id, error: userErr?.message });
     if (userErr || !user) {
       return res.status(401).json({ error: 'Geçersiz oturum: ' + (userErr?.message || 'kullanıcı yok') });
     }
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
-    const { data: profile, error: profErr } = await admin
-      .from('profiles')
-      .select('id, username, is_admin, credits, deleted_at')
-      .eq('id', user.id)
-      .single();
-    if (profErr) {
-      console.log('[PROXY] Profil hatası:', profErr);
-      return res.status(500).json({ error: 'Profil yüklenemedi.' });
-    }
-    if (!profile || profile.deleted_at) return res.status(403).json({ error: 'Hesap pasif.' });
+  const { data: profile, error: profErr } = await admin
+  .from('profiles')
+  .select('id, username, deleted_at, user_access(credits, is_admin)')
+  .eq('id', user.id)
+  .single();
+if (profErr) {
+  console.log('[PROXY] Profil hatası:', profErr);
+  return res.status(500).json({ error: 'Profil yüklenemedi.' });
+}
+if (!profile || profile.deleted_at) return res.status(403).json({ error: 'Hesap pasif.' });
+
+// user_access join'inden credits ve is_admin'i çıkar
+const access = Array.isArray(profile.user_access) ? profile.user_access[0] : profile.user_access;
+profile.credits = access?.credits ?? 0;
+profile.is_admin = access?.is_admin ?? 0;
 
     const query = parseQuery(req);
     const { action, phone, endpoint, stream, ...params } = query;
@@ -219,11 +222,11 @@ module.exports = async (req, res) => {
         return res.status(400).json({ error: 'Telefon 10 haneli olmalı.' });
 
       if (profile.is_admin !== 1) {
-        const { error: dedErr } = await admin.rpc('deduct_credits_for', {
-          uid: user.id, amount: CREDIT_PER_QUERY
-        });
-        if (dedErr) return res.status(402).json({ error: 'Yetersiz kredi.' });
-      }
+  const { error: dedErr } = await admin.rpc('deduct_credits', {
+    p_user_id: user.id, p_amount: CREDIT_PER_QUERY
+  });
+  if (dedErr) return res.status(402).json({ error: 'Yetersiz kredi: ' + dedErr.message });
+}
 
       if (stream === '1') {
         res.setHeader('Content-Type', 'text/event-stream');
@@ -257,19 +260,18 @@ module.exports = async (req, res) => {
     const ALLOWED = new Set(['tc.php','adsoyad.php','aile.php','sulale.php','tcgsm.php','gsmtc.php','eokul.php','adres.php']);
     if (!ALLOWED.has(endpoint)) return res.status(400).json({ error: 'Geçersiz endpoint.' });
 
-    // 5) Kredi düş
-    let newCredits = profile.credits;
-    if (profile.is_admin !== 1) {
-      const { data: nb, error: dedErr } = await admin.rpc('deduct_credits_for', {
-        uid: user.id, amount: CREDIT_PER_QUERY
-      });
-      if (dedErr) {
-        console.log('[PROXY] Kredi düşme hatası:', dedErr);
-        const msg = dedErr.message?.includes('INSUFFICIENT') ? 'Yetersiz kredi.' : 'Kredi düşülemedi: ' + dedErr.message;
-        return res.status(402).json({ error: msg });
-      }
-      newCredits = nb;
-    }
+  let newCredits = profile.credits;
+if (profile.is_admin !== 1) {
+  const { data: nb, error: dedErr } = await admin.rpc('deduct_credits', {
+    p_user_id: user.id, p_amount: CREDIT_PER_QUERY
+  });
+  if (dedErr) {
+    console.log('[PROXY] Kredi düşme hatası:', dedErr);
+    const msg = dedErr.message?.includes('INSUFFICIENT') ? 'Yetersiz kredi.' : 'Kredi düşülemedi: ' + dedErr.message;
+    return res.status(402).json({ error: msg });
+  }
+  newCredits = nb;
+}
 
     // 6) Upstream
     const started = Date.now();
