@@ -1683,8 +1683,8 @@ const error = null;
             try {
                 const { data: { session } } = await supabaseClient.auth.getSession();
                 if (session) {
-                    const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
-const { data: access } = await supabaseClient.from('user_access').select('*').eq('user_id', session.user.id).single();
+                   const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
+const { data: access } = await supabaseClient.from('user_access').select('*').eq('user_id', session.user.id).maybeSingle();
 const merged = {
   ...(profile || { id: session.user.id, username: session.user.email.split('@')[0], email: session.user.email }),
   credits: access?.credits ?? 0,
