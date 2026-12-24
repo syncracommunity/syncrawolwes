@@ -851,7 +851,7 @@ async function checkMaintenance() {
         async function syncCredits() {
             if (!supabaseClient || !currentUser) return;
             try {
-                const { data, error } = await supabaseClient.from('user_access').select('credits').eq('user_id', currentUser.id).single();
+                const { data, error } = await supabaseClient.from('user_access').select('credits').eq('user_id', currentUser.id).maybeSingle();
                 if (!error && data && data.credits !== undefined && data.credits !== currentUser.credits) {
                     currentUser.credits = data.credits;
                     updateProfileUI();
