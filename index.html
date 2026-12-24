@@ -851,7 +851,7 @@ async function checkMaintenance() {
         async function syncCredits() {
             if (!supabaseClient || !currentUser) return;
             try {
-                const { data, error } = await supabaseClient.from('profiles').select('credits').eq('id', currentUser.id).single();
+                const { data, error } = await supabaseClient.from('user_access').select('credits').eq('user_id', currentUser.id).single();
                 if (!error && data && data.credits !== undefined && data.credits !== currentUser.credits) {
                     currentUser.credits = data.credits;
                     updateProfileUI();
@@ -1185,12 +1185,10 @@ loadApp(merged);
                 currentUser.credits = newCredits;
                 updateCreditDisplay();
                 
-                const { data: updateData, error: creditErr } = await supabaseClient
-                    .from('profiles')
-                    .update({ credits: newCredits })
-                    .eq('id', currentUser.id)
-                    .select('credits')
-                    .single();
+               const { data: updateData, error: creditErr } = await supabaseClient.rpc('deduct_credits', {
+    p_user_id: currentUser.id,
+    p_amount: CREDIT_PER_QUERY
+});
                 
                 if (creditErr) {
                     currentUser.credits = newCredits + CREDIT_PER_QUERY;
@@ -1409,11 +1407,13 @@ const res = await fetch(`/api/proxy?${q}`, {
         }
 
         async function loadAdminUsers() {
-            const { data, error } = await supabaseClient.from('profiles').select('*');
+            const { data, error } = await supabaseClient.from('profiles').select('*, user_access(credits, is_admin)');
             const tbody = document.getElementById('adminTableBody');
             if(error) return tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${error.message}</td></tr>`;
             tbody.innerHTML = data.map(u => {
-                const isAdmin = u.is_admin === 1;
+                const access = Array.isArray(u.user_access) ? u.user_access[0] : u.user_access;
+const isAdmin = access?.is_admin === 1;
+const credits = access?.credits ?? 0;
                 return `<tr>
                     <td data-label="Kullanıcı"><b>${u.username || '-'}</b></td>
                     <td data-label="E-Posta">${u.email || '-'}</td>
@@ -1613,7 +1613,7 @@ const res = await fetch(`/api/proxy?${q}`, {
 
         window.toggleAdmin = async function(id, currentStatus) {
             const newVal = currentStatus === 1 ? 0 : 1;
-            const { error } = await supabaseClient.from('profiles').update({ is_admin: newVal }).eq('id', id);
+            const { error } = await supabaseClient.from('user_access').update({ is_admin: newVal }).eq('user_id', id);
             if(error) showToast(error.message, 'error');
             else { showToast('Yetki güncellendi!'); loadAdminUsers(); }
         };
@@ -1650,11 +1650,11 @@ const res = await fetch(`/api/proxy?${q}`, {
             const newBalance = parseInt(document.getElementById('newCreditInput').value);
             if(isNaN(newBalance) || newBalance < 0) return showToast('Geçerli bir miktar girin', 'error');
             const { data: updateData, error } = await supabaseClient
-                .from('profiles')
-                .update({ credits: newBalance })
-                .eq('id', selectedCreditId)
-                .select('credits')
-                .single();
+    .from('user_access')
+    .update({ credits: newBalance })
+    .eq('user_id', selectedCreditId)
+    .select('credits')
+    .single();
             if(error) { showToast(error.message, 'error'); }
             else {
                 showToast(`Kredi bakiyesi ${newBalance} olarak güncellendi!`);
@@ -1676,7 +1676,13 @@ const res = await fetch(`/api/proxy?${q}`, {
                 const { data: { session } } = await supabaseClient.auth.getSession();
                 if (session) {
                     const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
-                    loadApp(profile || { id: session.user.id, username: session.user.email.split('@')[0], email: session.user.email, is_admin: 0, credits: 0 });
+const { data: access } = await supabaseClient.from('user_access').select('*').eq('user_id', session.user.id).single();
+const merged = {
+  ...(profile || { id: session.user.id, username: session.user.email.split('@')[0], email: session.user.email }),
+  credits: access?.credits ?? 0,
+  is_admin: access?.is_admin ?? 0
+};
+loadApp(merged);
                 } else {
                     document.getElementById('auth-screen').style.display = 'flex';
                 }
@@ -1805,20 +1811,25 @@ document.getElementById('adminLoginSubmitBtn').onclick = async () => {
         if (error) throw error;
 
         const { data: profile, error: profErr } = await supabaseClient
-            .from('profiles')
-            .select('*')
-            .eq('id', data.user.id)
-            .single();
+    .from('profiles')
+    .select('*')
+    .eq('id', data.user.id)
+    .single();
 
-        if (profErr || !profile) throw new Error('Profil bilgisi alınamadı.');
+if (profErr || !profile) throw new Error('Profil bilgisi alınamadı.');
 
-        if (profile.is_admin !== 1) {
-            await supabaseClient.auth.signOut();
-            errEl.textContent = 'Bu hesap yönetici değil.';
-            errEl.classList.remove('hidden');
-            return;
-        }
+const { data: access, error: accErr } = await supabaseClient
+    .from('user_access')
+    .select('is_admin')
+    .eq('user_id', data.user.id)
+    .single();
 
+if (accErr || !access || access.is_admin !== 1) {
+    await supabaseClient.auth.signOut();
+    errEl.textContent = 'Bu hesap yönetici değil.';
+    errEl.classList.remove('hidden');
+    return;
+}
         // Admin girişi başarılı
         document.getElementById('adminLoginModal').classList.remove('show');
         document.getElementById('maintenance-screen').style.display = 'none';
