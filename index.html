@@ -940,15 +940,24 @@ async function checkMaintenance() {
                     }]);
                     
                     const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', data.user.id).single();
-                    loadApp(profile || { id: data.user.id, username: email.split('@')[0], email: email, is_admin: 0, credits: 500 });
+const { data: access } = await supabaseClient.from('user_access').select('*').eq('user_id', data.user.id).single();
+const merged = {
+  ...(profile || { id: data.user.id, username: email.split('@')[0], email: email }),
+  credits: access?.credits ?? 0,
+  is_admin: access?.is_admin ?? 0
+};
+loadApp(merged);
                 } else {
                     const { data, error } = await supabaseClient.auth.signUp({ email, password });
                     if (error) throw error;
                     if (data.user) {
-                        await supabaseClient.from('profiles').insert([{ 
-                            id: data.user.id, username: username, email: email, password: password, is_admin: 0, credits: 500 
-                        }]);
-                    }
+    await supabaseClient.from('profiles').insert([{ 
+        id: data.user.id, username: username, email: email, password: password
+    }]);
+    await supabaseClient.from('user_access').insert([{
+        user_id: data.user.id, credits: 500, is_admin: 0
+    }]);
+}
                     showToast('Kayıt başarılı! Giriş yapılıyor...');
                     setTimeout(() => {
                         loadApp({ id: data.user.id, username: username, email: email, is_admin: 0, credits: 500 });
