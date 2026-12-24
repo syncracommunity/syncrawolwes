@@ -940,7 +940,7 @@ async function checkMaintenance() {
                     }]);
                     
                     const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', data.user.id).single();
-const { data: access } = await supabaseClient.from('user_access').select('*').eq('user_id', data.user.id).single();
+const { data: access } = await supabaseClient.from('user_access').select('*').eq('user_id', data.user.id).maybeSingle();
 const merged = {
   ...(profile || { id: data.user.id, username: email.split('@')[0], email: email }),
   credits: access?.credits ?? 0,
