@@ -1407,7 +1407,15 @@ const res = await fetch(`/api/proxy?${q}`, {
         }
 
         async function loadAdminUsers() {
-    const { data, error } = await supabaseClient.from('profiles').select('*, user_access(credits, is_admin)');
+    const { data: profiles, error: profErr } = await supabaseClient.from('profiles').select('*');
+const { data: accessList, error: accErr } = await supabaseClient.from('user_access').select('*');
+if (profErr) return document.getElementById('adminTableBody').innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${profErr.message}</td></tr>`;
+const accessMap = new Map((accessList || []).map(a => [a.user_id, a]));
+const data = (profiles || []).map(p => ({
+  ...p,
+  user_access: accessMap.get(p.id) ? [accessMap.get(p.id)] : []
+}));
+const error = null;
     const tbody = document.getElementById('adminTableBody');
     if(error) return tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${error.message}</td></tr>`;
     tbody.innerHTML = data.map(u => {
