@@ -1108,7 +1108,7 @@ loadApp(merged);
 
         const queryConfig = {
             'tc': { title: 'TC Sorgu', endpoint: 'tc.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
-            'adsoyad': { title: 'Ad Soyad Sorgu', endpoint: 'adsoyad.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'ad', l: 'Ad' }, { id: 'soyad', l: 'Soyad' }, { id: 'il', l: 'İl' }, { id: 'ilce', l: 'İlçe' }] },
+            'adsoyad': { title: 'Ad Soyad Sorgu', endpoint: 'adsoyad.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'ad', l: 'Ad' }, { id: 'soyad', l: 'Soyad' }, { id: 'il', l: 'İl' }, { id: 'ilce', l: 'İlçe' }], optional: true },
             'aile': { title: 'Aile Sorgu', endpoint: 'aile.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
             'sulale': { title: 'Sülale Sorgu', endpoint: 'sulale.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
             'tcgsm': { title: 'TC → GSM', endpoint: 'tcgsm.php', note: '109 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
@@ -1129,13 +1129,16 @@ loadApp(merged);
             const form = document.getElementById('dynamicForm');
             form.innerHTML = '';
             cfg.f.forEach(f => {
-                form.innerHTML += `
-                    <div class="input-group">
-                        <label>${f.l}</label>
-                        <input id="q_${f.id}" placeholder="${f.l}" class="main-input">
-                    </div>
-                `;
-            });
+    const placeholder = page === 'adsoyad' 
+        ? `${f.l} (opsiyonel)` 
+        : f.l;
+    form.innerHTML += `
+        <div class="input-group">
+            <label>${f.l}</label>
+            <input id="q_${f.id}" placeholder="${placeholder}" class="main-input">
+        </div>
+    `;
+});
             document.getElementById('resultSummary').innerText = 'Henüz sorgu yok.';
             document.getElementById('tableHead').innerHTML = '';
             document.getElementById('tableBody').innerHTML = '<tr><td colspan="10" style="text-align:center; color:var(--text-muted); padding:30px; font-size:14px;">Sorgu yapılmadı.</td></tr>';
@@ -1164,11 +1167,21 @@ loadApp(merged);
             
             const cfg = queryConfig[activeQuery];
             let params = {};
-            cfg.f.forEach(f => {
-                const val = document.getElementById(`q_${f.id}`).value;
-                if(val) params[f.id] = val;
-            });
-            if(Object.keys(params).length === 0) return showToast('Lütfen alanları doldurun', 'error');
+cfg.f.forEach(f => {
+    const val = document.getElementById(`q_${f.id}`).value.trim();
+    if(val) params[f.id] = val;
+});
+if(Object.keys(params).length === 0) return showToast('Lütfen en az bir alan doldurun', 'error');
+
+// Ad Soyad için özel kontrol: sadece ad, sadece soyad, ad+soyad, ad+il, ad+soyad+il kombinasyonları kabul
+if (activeQuery === 'adsoyad') {
+    const hasAd = params.ad && params.ad.length > 0;
+    const hasSoyad = params.soyad && params.soyad.length > 0;
+    const hasIl = params.il && params.il.length > 0;
+    if (!hasAd && !hasSoyad && !hasIl) {
+        return showToast('Ad, Soyad veya İl alanlarından en az birini doldurun.', 'error');
+    }
+}
 
             if (currentUser.is_admin !== 1) {
                 if (currentUser.credits === undefined || currentUser.credits < CREDIT_PER_QUERY) {
