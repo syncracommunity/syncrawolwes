@@ -1108,7 +1108,7 @@ loadApp(merged);
 
         const queryConfig = {
             'tc': { title: 'TC Sorgu', endpoint: 'tc.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
-            'adsoyad': { title: 'Ad Soyad Sorgu', endpoint: 'adsoyad.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'ad', l: 'Ad' }, { id: 'soyad', l: 'Soyad' }, { id: 'il', l: 'İl' }, { id: 'ilce', l: 'İlçe' }], optional: true },
+            'adsoyad': { title: 'Ad Soyad Sorgu', endpoint: 'adsoyad.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'ad', l: 'Ad' }, { id: 'soyad', l: 'Soyad' }, { id: 'il', l: 'İl (opsiyonel)' }, { id: 'ilce', l: 'İlçe (opsiyonel)' }] },
             'aile': { title: 'Aile Sorgu', endpoint: 'aile.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
             'sulale': { title: 'Sülale Sorgu', endpoint: 'sulale.php', note: '101 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
             'tcgsm': { title: 'TC → GSM', endpoint: 'tcgsm.php', note: '109 milyon veri içerisinden sorgulama', f: [{ id: 'tc', l: 'TC Kimlik No' }] },
@@ -1128,10 +1128,11 @@ loadApp(merged);
             document.getElementById('pageDataNoteText').innerText = cfg.note;
             const form = document.getElementById('dynamicForm');
             form.innerHTML = '';
-            cfg.f.forEach(f => {
-    const placeholder = page === 'adsoyad' 
-        ? `${f.l} (opsiyonel)` 
-        : f.l;
+           cfg.f.forEach(f => {
+    let placeholder = f.l;
+    if (page === 'adsoyad' && (f.id === 'il' || f.id === 'ilce')) {
+        placeholder = `${f.l} (opsiyonel)`;
+    }
     form.innerHTML += `
         <div class="input-group">
             <label>${f.l}</label>
@@ -1177,9 +1178,8 @@ if(Object.keys(params).length === 0) return showToast('Lütfen en az bir alan do
 if (activeQuery === 'adsoyad') {
     const hasAd = params.ad && params.ad.length > 0;
     const hasSoyad = params.soyad && params.soyad.length > 0;
-    const hasIl = params.il && params.il.length > 0;
-    if (!hasAd && !hasSoyad && !hasIl) {
-        return showToast('Ad, Soyad veya İl alanlarından en az birini doldurun.', 'error');
+    if (!hasAd || !hasSoyad) {
+        return showToast('Ad ve Soyad alanlarını birlikte doldurun.', 'error');
     }
 }
 
