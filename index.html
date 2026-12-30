@@ -1363,11 +1363,17 @@
 
         // TEK TABLO YAZMA YARDIMCISI
         async function upsertProfileFields(userId, fields) {
-            try {
-                const { error } = await supabaseClient.from('profiles').upsert({ id: userId, ...fields }, { onConflict: 'id' });
-                if (error) console.warn('profiles upsert:', error.message);
-            } catch(e) { console.warn('profiles upsert catch:', e); }
+    try {
+        // Önce update dene
+        const { error: updErr } = await supabaseClient.from('profiles').update(fields).eq('id', userId);
+        if (updErr) {
+            console.warn('profiles update:', updErr.message);
+            // Update başarısızsa upsert dene
+            const { error: upsErr } = await supabaseClient.from('profiles').upsert({ id: userId, ...fields }, { onConflict: 'id' });
+            if (upsErr) console.warn('profiles upsert:', upsErr.message);
         }
+    } catch(e) { console.warn('upsertProfileFields catch:', e); }
+}
 
         authSubmitBtn.addEventListener('click', async () => {
             if (!supabaseClient) return showToast('Veritabanı bağlantısı kurulamadı.', 'error');
@@ -1738,15 +1744,15 @@
         }
         window.closeRankupModal = function() { document.getElementById('rankup-modal').classList.remove('show'); };
 
-        async function addXp(amount) {
-            if (!currentUser) return;
-            const oldRank = getRankByXp(currentUser.xp || 0);
-            currentUser.xp = Number(currentUser.xp || 0) + amount;
-            const newRank = getRankByXp(currentUser.xp);
-            updateProfileUI();
-            await upsertProfileFields(currentUser.id, { xp: currentUser.xp });
-            if (newRank.name !== oldRank.name) showRankupModal(newRank);
-        }
+       async function addXp(amount) {
+    if (!currentUser) return;
+    const oldRank = getRankByXp(currentUser.xp || 0);
+    currentUser.xp = Number(currentUser.xp || 0) + amount;
+    const newRank = getRankByXp(currentUser.xp);
+    updateProfileUI();
+    await upsertProfileFields(currentUser.id, { xp: currentUser.xp });
+    if (newRank.name !== oldRank.name) showRankupModal(newRank);
+}
 
         document.getElementById('runBtn').onclick = async () => {
             if (cooldownTimer) return showToast('Lütfen bekleyin...', 'error');
@@ -1946,17 +1952,28 @@
         }
 
         async function loadAllMembers() {
-            const grid = document.getElementById('membersGrid');
-            grid.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:30px; grid-column:1/-1;">Yükleniyor...</div>';
-            try {
-                const { data: profiles, error } = await supabaseClient.from('profiles').select('*').order('last_login', { ascending: false, nullsFirst: false });
-                if (error) throw error;
-                allMembersCache = profiles || [];
-                renderMembersGrid();
-            } catch(e) {
-                grid.innerHTML = `<div style="text-align:center; color:#ef4444; padding:30px; grid-column:1/-1;">Hata: ${e.message}</div>`;
-            }
-        }
+    const grid = document.getElementById('membersGrid');
+    grid.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:30px; grid-column:1/-1;">Yükleniyor...</div>';
+    try {
+        const { data: profiles, error } = await supabaseClient
+            .from('profiles')
+            .select('*')
+            .order('last_login', { ascending: false, nullsFirst: false });
+        if (error) throw error;
+
+        allMembersCache = (profiles || []).map(p => ({
+            ...p,
+            xp: Number(p.xp ?? 0),
+            is_admin: Number(p.is_admin ?? 0),
+            is_vip: Number(p.is_vip ?? 0),
+            sc_coin: Number(p.sc_coin ?? 0)
+        }));
+
+        renderMembersGrid();
+    } catch(e) {
+        grid.innerHTML = `<div style="text-align:center; color:#ef4444; padding:30px; grid-column:1/-1;">Hata: ${e.message}</div>`;
+    }
+}
 
         function renderMembersGrid() {
             const grid = document.getElementById('membersGrid');
