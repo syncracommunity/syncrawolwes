@@ -41,7 +41,6 @@
     body.theme-amber { --bg-dark:#120c02; --bg-gradient:radial-gradient(circle at 80% 0%, #4a3204 0%, #1a1204 55%, #090601 100%); --card-bg:rgba(32,22,6,0.82); --card-bg-solid:#201606; --border-color:rgba(245,158,11,0.35); --btn-light:#fef3c7; --btn-text:#120c02; --accent:#f59e0b; }
     body.theme-violet { --bg-dark:#0b0514; --bg-gradient:radial-gradient(circle at 80% 0%, #33165c 0%, #120824 55%, #07030d 100%); --card-bg:rgba(20,10,36,0.82); --card-bg-solid:#140a24; --border-color:rgba(139,92,246,0.35); --btn-light:#ede9fe; --btn-text:#0b0514; --accent:#8b5cf6; }
     body.theme-newyear { --bg-dark:#080305; --bg-gradient:radial-gradient(circle at 50% 0%, #450a0a 0%, #160406 50%, #050203 100%); --card-bg:rgba(24,8,10,0.85); --card-bg-solid:#18080a; --border-color:rgba(239,68,68,0.5); --btn-light:#ffffff; --btn-text:#7f1d1d; --accent:#ef4444; }
-
     body.light-mode { --bg-dark:#f8f5f5; --bg-gradient:radial-gradient(circle at 80% 0%, #fee2e2 0%, #f8f5f5 55%, #ffffff 100%); --card-bg:rgba(255,255,255,0.85); --card-bg-solid:#ffffff; --text-main:#1a0b0d; --text-muted:#6b5558; --border-color:rgba(225,29,72,0.2); --btn-light:#1a0b0d; --btn-text:#ffffff; --input-bg:rgba(255,255,255,0.9); }
 
     html { font-size: calc(14px * var(--font-scale)); }
@@ -55,7 +54,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg-gradient); color: var(--text-main); font-family: var(--font-main); font-size: 1rem; height: 100vh; display: flex; overflow: hidden; -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s, font-family 0.2s; position: relative; }
 
-    /* Modern Yılbaşı Işıkları */
     #xmas-lights { position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 9999; display: none; pointer-events: none; overflow: hidden; background: rgba(0,0,0,0.6); }
     body.xmas-decor-enabled #xmas-lights { display: block; }
     .xmas-bulbs { display: flex; justify-content: space-around; align-items: center; height: 100%; width: 100%; }
@@ -106,7 +104,6 @@
     .announcement-modal-text { font-size: 1rem; color: #c7c7c7; line-height: 1.6; margin-bottom: 30px; white-space: pre-wrap; }
     .announcement-modal-btn { background: var(--btn-light); color: var(--btn-text); border: none; padding: 14px 40px; border-radius: 16px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s; }
 
-    /* RÜTBE ATLAMA MODALI */
     #rankup-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(10px); z-index: 100001; display: none; justify-content: center; align-items: center; padding: 20px; }
     #rankup-modal.show { display: flex; }
     .rankup-box { background: linear-gradient(145deg, #1a0b0d, #0a0506); border: 2px solid var(--rankup-color, #f59e0b); border-radius: 30px; padding: 40px 34px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 0 80px var(--rankup-color, #f59e0b), 0 25px 60px rgba(0,0,0,0.9); animation: rankPop 0.55s cubic-bezier(0.34,1.56,0.64,1); position: relative; overflow: hidden; }
@@ -119,7 +116,6 @@
     #maintenance-screen i { font-size: 80px; color: var(--accent); margin-bottom: 20px; }
     #countdown-timer { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-top: 15px; }
 
-    /* LOGIN */
     #auth-screen { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(16px); z-index: 5000; display: none; justify-content: center; align-items: center; padding: 20px; }
     .auth-modal { background: #0b0b0b; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; width: 100%; max-width: 480px; padding: 32px; position: relative; box-shadow: 0 30px 80px rgba(0,0,0,0.9); text-align: left; }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #070707; padding: 5px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 26px; }
@@ -146,7 +142,6 @@
     .auth-btn-main:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .auth-error-box { color: #f87171; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 12px; font-size: 0.85rem; margin-bottom: 16px; }
 
-    /* SIDEBAR */
     .sidebar { width: 260px; background: var(--bg-dark); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; z-index: 100; transition: background 0.3s; position: relative; }
     .brand { padding: 20px 20px; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 12px; color: var(--text-main); border-bottom: 1px solid var(--border-color); letter-spacing: -0.3px; }
     .brand-logo { width: 38px; height: 38px; border-radius: 12px; background: var(--card-bg-solid); border: 1px solid var(--border-color); display: grid; place-items: center; font-weight: 900; font-size: 1.25rem; color: var(--text-main); position: relative; }
@@ -164,7 +159,6 @@
     .nav-item i { font-size: 1.2rem; }
     .nav-pill { font-size: 0.62rem; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,0.08); color: var(--text-main); font-weight: 700; }
 
-    /* MAIN */
     .main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; position: relative; z-index: 2; }
     .topbar { height: 72px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; background: rgba(8, 8, 8, 0.8); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); }
     .topbar-search { display: flex; align-items: center; gap: 8px; background: var(--input-bg); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 12px; font-size: 0.86rem; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
@@ -211,7 +205,6 @@
     .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #fff); border-radius: 99px; transition: width 0.5s; }
 
-    /* RÜTBE RENKLERİ */
     .rank-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; border: 1px solid transparent; }
     .rank-yeni { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.35); }
     .rank-caylak { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: rgba(59,130,246,0.35); }
@@ -228,7 +221,6 @@
     .rank-xp { font-size: 0.72rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
     .rank-name { font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 4px; }
 
-    /* ÜYELER IZGARASI */
     .members-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
     .member-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 18px; display: flex; gap: 14px; align-items: center; transition: 0.2s; position: relative; }
     .member-card:hover { border-color: var(--accent); transform: translateY(-2px); }
@@ -239,7 +231,6 @@
     .member-name { font-size: 0.98rem; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
     .member-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
 
-    /* STAT & PANELLER */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
     .stat-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 22px 24px; position: relative; transition: 0.2s; }
     .stat-box:hover { border-color: var(--accent); transform: translateY(-2px); }
@@ -286,7 +277,6 @@
     .modal-overlay.show { display: flex; }
     .modal-box { background: var(--card-bg-solid); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 36px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 25px 70px rgba(0,0,0,0.8); }
 
-    /* MARKET KARTLARI */
     .market-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
     .market-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 22px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
     .market-card.vip-card { border-color: rgba(245,158,11,0.55); background: linear-gradient(145deg, #1f1405, #120a04); box-shadow: 0 0 30px rgba(245,158,11,0.12); }
@@ -295,7 +285,6 @@
     .discord-box h3 { font-size: 1.1rem; font-weight: 800; }
     .discord-tag { background: rgba(0,0,0,0.3); padding: 10px 18px; border-radius: 12px; font-weight: 900; font-size: 1rem; letter-spacing: 0.5px; cursor: pointer; }
 
-    /* GÖRÜNÜM PANELİ */
     #appearance-drawer { position: fixed; top: 0; right: -420px; width: 390px; max-width: 95vw; height: 100vh; background: var(--card-bg-solid); border-left: 1px solid var(--border-color); z-index: 99990; display: flex; flex-direction: column; transition: right 0.3s cubic-bezier(0.22,1,0.36,1); box-shadow: -20px 0 60px rgba(0,0,0,0.75); }
     #appearance-drawer.open { right: 0; }
     .drawer-head { padding: 20px 22px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: flex-start; }
@@ -378,7 +367,6 @@
     <canvas id="snow-canvas"></canvas>
     <div id="toast-container"></div>
 
-    <!-- DUYURU MODAL -->
     <div id="announcement-modal">
         <div class="announcement-modal-box">
             <div class="announcement-modal-icon"><i class="ph ph-megaphone"></i></div>
@@ -388,7 +376,6 @@
         </div>
     </div>
 
-    <!-- RÜTBE ATLAMA MODALI -->
     <div id="rankup-modal">
         <div class="rankup-box" id="rankupBox">
             <span class="rankup-emoji" id="rankupEmoji">🏆</span>
@@ -399,7 +386,6 @@
         </div>
     </div>
 
-    <!-- SPLASH -->
     <div id="splash-screen" onclick="window.skipSplash()">
         <div class="splash-text-wrapper">
             <div class="splash-title-line" id="splashTitleLine"></div>
@@ -408,7 +394,6 @@
         </div>
     </div>
 
-    <!-- BAKIM EKRANI -->
     <div id="maintenance-screen">
         <i class="ph ph-wrench"></i>
         <h2 style="font-size: 1.7rem; font-weight: 800; margin-bottom: 10px;">Bakım Çalışması</h2>
@@ -435,7 +420,6 @@
         </div>
     </div>
 
-    <!-- LOGIN -->
     <div id="auth-screen">
         <div class="auth-modal">
             <div class="auth-tabs">
@@ -488,7 +472,6 @@
         </div>
     </div>
 
-    <!-- SIDEBAR -->
     <div class="sidebar" id="sidebar" style="display:none;">
         <div class="brand">
             <div class="brand-logo">S<span class="santa-hat">🎅</span></div>
@@ -524,7 +507,6 @@
         </div>
     </div>
 
-    <!-- MAIN -->
     <div class="main" id="main-content" style="display:none;">
         <div class="topbar">
             <div style="display:flex; align-items:center; gap:14px;">
@@ -553,7 +535,6 @@
         </div>
 
         <div class="content">
-            <!-- DASHBOARD -->
             <div id="dashboardView">
                 <div class="hero-card" style="margin-bottom: 22px;">
                     <div class="hero-top">
@@ -646,7 +627,6 @@
                 </div>
             </div>
 
-            <!-- TÜM ÜYELER -->
             <div id="membersView" style="display:none;">
                 <div class="card" style="margin-bottom:18px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
@@ -670,7 +650,6 @@
                 </div>
             </div>
 
-            <!-- GEÇMİŞİM -->
             <div id="historyView" style="display:none;">
                 <div class="card">
                     <h2 style="font-size:1.35rem; font-weight:800; color:var(--text-main); margin-bottom:20px;">Tüm Sorgu Geçmişim</h2>
@@ -683,7 +662,6 @@
                 </div>
             </div>
 
-            <!-- PROFİL & KOZMETİK -->
             <div id="settingsView" style="display:none; flex-direction:column; gap:22px;">
                 <div style="display:grid; grid-template-columns: 1fr 1.2fr; gap:22px;">
                     <div class="card">
@@ -725,7 +703,6 @@
                 </div>
             </div>
 
-            <!-- MARKET & VIP -->
             <div id="marketView" style="display:none; flex-direction:column; gap:22px;">
                 <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
                     <div>
@@ -790,7 +767,6 @@
                 </div>
             </div>
 
-            <!-- ADMIN PANELİ -->
             <div id="adminView" style="display:none;">
                 <div class="card">
                     <div class="admin-tabs">
@@ -887,7 +863,6 @@
                 </div>
             </div>
 
-            <!-- SORGU GÖRÜNÜMÜ -->
             <div id="queryView" style="display:none; flex-direction:column; gap:25px;">
                 <div class="card">
                     <h2 id="pageTitle" style="font-size:1.4rem; font-weight:800; color:var(--text-main);">Sorgulama</h2>
@@ -919,7 +894,6 @@
                 </div>
             </div>
 
-            <!-- SMS BOMBER -->
             <div id="smsbomberView" style="display:none; flex-direction:column; gap:25px;">
                 <div class="card">
                     <h2 style="font-size:1.4rem; font-weight:800; color:var(--text-main); margin-bottom:10px;">SMS Bomber</h2>
@@ -944,7 +918,6 @@
         </div>
     </div>
 
-    <!-- GÖRÜNÜM PANELİ -->
     <div id="appearance-drawer">
         <div class="drawer-head">
             <div>
@@ -1003,7 +976,6 @@
         </div>
     </div>
 
-    <!-- SAYFAYA GİT -->
     <div id="goto-modal">
         <div class="goto-box">
             <div class="goto-input-wrap">
@@ -1015,7 +987,6 @@
         </div>
     </div>
 
-    <!-- MODALLAR -->
     <div class="modal-overlay" id="logoutModal">
         <div class="modal-box">
             <h3 style="font-size:1.3rem; font-weight:800; color:var(--text-main); margin-bottom:10px;">Çıkış Yap?</h3>
@@ -1072,7 +1043,6 @@
         const DAILY_FREE_LIMIT = 10;
         const XP_PER_QUERY = 5;
 
-        // RÜTBE SİSTEMİ
         const RANKS = [
             { xp: 0, name: 'Yeni Üye', cls: 'rank-yeni', color: '#10b981', emoji: '🌱' },
             { xp: 50, name: 'Çaylak', cls: 'rank-caylak', color: '#3b82f6', emoji: '🔹' },
@@ -1092,7 +1062,6 @@
             return null;
         }
 
-        // ŞAPKALAR (VIP ÖZEL OLANLAR)
         const HATS = [
             { id: 'none', label: 'Yok', emoji: '🚫', vip: false },
             { id: 'santa', label: 'Noel Baba', emoji: '🎅', vip: false },
@@ -1141,7 +1110,6 @@
             currentProgressTimer = setTimeout(() => { bar.style.width = '100%'; setTimeout(() => { bar.style.opacity = '0'; bar.style.width = '0%'; }, 250); }, 500);
         }
 
-        // KAR
         const snowCanvas = document.getElementById('snow-canvas');
         const snowCtx = snowCanvas.getContext('2d');
         let snowflakes = [];
@@ -1261,7 +1229,6 @@
         }
         loadAppearancePrefs();
 
-        // SAYFAYA GİT
         const gotoModal = document.getElementById('goto-modal');
         const gotoInput = document.getElementById('gotoInput');
         const gotoList = document.getElementById('gotoList');
@@ -1281,7 +1248,6 @@
             if (e.key === 'Escape') closeGotoModal();
         });
 
-        // DUYURU
         window.closeAnnouncementModal = function() { document.getElementById('announcement-modal').classList.remove('show'); sessionStorage.setItem('syncra_announcement_closed', '1'); };
         async function checkAnnouncement(isRealtime = false) {
             if (!supabaseClient) return;
@@ -1302,7 +1268,6 @@
             }).subscribe();
         }
 
-        // BAKIM
         async function checkMaintenance() {
             if (!supabaseClient) return false;
             try {
@@ -1343,7 +1308,6 @@
             return false;
         }
 
-        // ÇEVRİMİÇİ
         async function updateLiveUserCount() {
             if (!supabaseClient) return;
             try {
@@ -1356,7 +1320,6 @@
         }
         function startLiveUserPolling() { if (liveUserInterval) clearInterval(liveUserInterval); updateLiveUserCount(); liveUserInterval = setInterval(updateLiveUserCount, 30000); }
 
-        // SPLASH & AUTH
         window.skipSplash = function() {
             const splash = document.getElementById('splash-screen');
             if(splash) { splash.style.opacity = '0'; setTimeout(async () => { splash.style.display = 'none'; const isMaintenance = await checkMaintenance(); if (!isMaintenance) checkAuth(); }, 500); }
@@ -1398,6 +1361,14 @@
         tabLoginBtn.onclick = () => setAuthMode(true);
         tabRegisterBtn.onclick = () => setAuthMode(false);
 
+        // TEK TABLO YAZMA YARDIMCISI
+        async function upsertProfileFields(userId, fields) {
+            try {
+                const { error } = await supabaseClient.from('profiles').upsert({ id: userId, ...fields }, { onConflict: 'id' });
+                if (error) console.warn('profiles upsert:', error.message);
+            } catch(e) { console.warn('profiles upsert catch:', e); }
+        }
+
         authSubmitBtn.addEventListener('click', async () => {
             if (!supabaseClient) return showToast('Veritabanı bağlantısı kurulamadı.', 'error');
             const email = authEmail.value.trim(); const password = authPassword.value.trim(); const username = authUsername.value.trim();
@@ -1411,7 +1382,7 @@
                     if (error) throw error;
                     let ipAddress = 'Bilinmiyor', country = 'Bilinmiyor';
                     try { const ipRes = await fetch('https://ipapi.co/json/'); const ipData = await ipRes.json(); ipAddress = ipData.ip || 'Bilinmiyor'; country = ipData.country_name || 'Bilinmiyor'; } catch(e) {}
-                    try { await supabaseClient.from('profiles').update({ last_login: new Date() }).eq('id', data.user.id); } catch(e) {}
+                    await upsertProfileFields(data.user.id, { email, last_login: new Date().toISOString() });
                     try {
                         await supabaseClient.from('login_logs').insert([{
                             user_id: data.user.id, username: data.user.email.split('@')[0],
@@ -1423,15 +1394,17 @@
                     const { data, error } = await supabaseClient.auth.signUp({ email, password });
                     if (error) throw error;
                     if (data.user) {
-                        try {
-                            await supabaseClient.from('profiles').insert([{ id: data.user.id, username, email, password, xp: 0, avatar_hat: 'santa', avatar_frame: 'default', created_at: new Date() }]);
-                        } catch(e) { console.warn('profiles insert:', e); }
-                        try {
-                            await supabaseClient.from('user_access').insert([{ user_id: data.user.id, credits: 500, is_admin: 0, is_vip: 0, sc_coin: 0 }]);
-                        } catch(e) { console.warn('user_access insert:', e); }
+                        await upsertProfileFields(data.user.id, {
+                            username, email, password,
+                            xp: 0, credits: 500,
+                            is_admin: 0, is_vip: 0, sc_coin: 0,
+                            avatar_hat: 'santa', avatar_frame: 'default',
+                            last_login: new Date().toISOString(),
+                            created_at: new Date().toISOString()
+                        });
                     }
                     showToast('Kayıt başarılı! Giriş yapılıyor...');
-                    setTimeout(() => { loadApp({ id: data.user.id, username, email, is_admin: 0, is_vip: 0, sc_coin: 0, credits: 500, xp: 0, avatar_hat: 'santa', avatar_frame: 'default' }); }, 800);
+                    setTimeout(() => { loadApp({ id: data.user.id, username, email, is_admin: 0, is_vip: 0, sc_coin: 0, credits: 500, xp: 0, avatar_hat: 'santa', avatar_frame: 'default', last_login: new Date().toISOString() }); }, 800);
                 }
             } catch (error) { showAuthError(error.message); }
             finally { authSubmitBtn.disabled = false; document.getElementById('captchaStatusText').innerText = 'Doğrulama hazır'; authSubmitBtn.innerHTML = isLoginMode ? 'Giriş yap <i class="ph ph-arrow-right"></i>' : 'Kayıt ol <i class="ph ph-arrow-right"></i>'; }
@@ -1440,21 +1413,39 @@
         function showAuthError(msg) { authError.textContent = msg; authError.classList.remove('hidden'); }
 
         async function fetchUserAndLoad(user, fallbackEmail) {
-            let profile = null, access = null;
-            try { const res = await supabaseClient.from('profiles').select('*').eq('id', user.id).maybeSingle(); profile = res.data; } catch(e) {}
-            try { const res2 = await supabaseClient.from('user_access').select('*').eq('user_id', user.id).maybeSingle(); access = res2.data; } catch(e) {}
-            const isAdmin = (access && Number(access.is_admin) === 1) || (profile && Number(profile.is_admin) === 1) ? 1 : 0;
-            const isVip = (access && Number(access.is_vip) === 1) || (profile && Number(profile.is_vip) === 1) ? 1 : 0;
+            let profile = null;
+            try {
+                const res = await supabaseClient.from('profiles').select('*').eq('id', user.id).maybeSingle();
+                profile = res.data;
+            } catch(e) {}
+            // Profil yoksa oluştur (ör: eski kullanıcı veya trigger çakışması)
+            if (!profile) {
+                const newProf = {
+                    id: user.id,
+                    username: (fallbackEmail || user.email || 'user').split('@')[0],
+                    email: fallbackEmail || user.email,
+                    xp: 0, credits: 500, is_admin: 0, is_vip: 0, sc_coin: 0,
+                    avatar_hat: 'santa', avatar_frame: 'default',
+                    created_at: new Date().toISOString(),
+                    last_login: new Date().toISOString()
+                };
+                await upsertProfileFields(user.id, newProf);
+                profile = newProf;
+            }
             const merged = {
-                ...(profile || { id: user.id, username: (fallbackEmail || user.email || 'user').split('@')[0], email: fallbackEmail || user.email }),
-                credits: access?.credits ?? profile?.credits ?? 0,
-                is_admin: isAdmin, is_vip: isVip,
-                sc_coin: Number(access?.sc_coin ?? profile?.sc_coin ?? 0),
-                xp: Number(profile?.xp ?? 0),
-                avatar_url: profile?.avatar_url || '',
-                avatar_hat: profile?.avatar_hat || 'santa',
-                avatar_frame: profile?.avatar_frame || 'default',
-                created_at: profile?.created_at || null
+                id: user.id,
+                username: profile.username || (fallbackEmail || user.email || 'user').split('@')[0],
+                email: profile.email || fallbackEmail || user.email,
+                credits: Number(profile.credits ?? 500),
+                is_admin: Number(profile.is_admin ?? 0),
+                is_vip: Number(profile.is_vip ?? 0),
+                sc_coin: Number(profile.sc_coin ?? 0),
+                xp: Number(profile.xp ?? 0),
+                avatar_url: profile.avatar_url || '',
+                avatar_hat: profile.avatar_hat || 'santa',
+                avatar_frame: profile.avatar_frame || 'default',
+                created_at: profile.created_at || null,
+                last_login: profile.last_login || new Date().toISOString()
             };
             loadApp(merged);
         }
@@ -1620,13 +1611,13 @@
             }
             currentUser.avatar_hat = hatId;
             renderCosmeticSelectors(); updateProfileUI(); triggerTopProgress();
-            try { await supabaseClient.from('profiles').update({ avatar_hat: hatId }).eq('id', currentUser.id); } catch(e) {}
+            await upsertProfileFields(currentUser.id, { avatar_hat: hatId });
             showToast('Şapka güncellendi!');
         };
         window.selectFrame = async function(frameId) {
             currentUser.avatar_frame = frameId;
             renderCosmeticSelectors(); updateProfileUI(); triggerTopProgress();
-            try { await supabaseClient.from('profiles').update({ avatar_frame: frameId }).eq('id', currentUser.id); } catch(e) {}
+            await upsertProfileFields(currentUser.id, { avatar_frame: frameId });
             showToast('Profil çerçevesi güncellendi!');
         };
 
@@ -1634,8 +1625,7 @@
             const newName = document.getElementById('settingsName').value.trim();
             const newAvatar = document.getElementById('settingsAvatarUrl').value.trim();
             if (!newName) return showToast('İsim boş olamaz', 'error');
-            const { error } = await supabaseClient.from('profiles').update({ username: newName, avatar_url: newAvatar || null }).eq('id', currentUser.id);
-            if (error) return showToast(error.message, 'error');
+            await upsertProfileFields(currentUser.id, { username: newName, avatar_url: newAvatar || null });
             currentUser.username = newName; currentUser.avatar_url = newAvatar; updateProfileUI();
             showToast('Profil ve avatar güncellendi!');
         };
@@ -1754,10 +1744,8 @@
             currentUser.xp = Number(currentUser.xp || 0) + amount;
             const newRank = getRankByXp(currentUser.xp);
             updateProfileUI();
-            try { await supabaseClient.from('profiles').update({ xp: currentUser.xp }).eq('id', currentUser.id); } catch(e) {}
-            if (newRank.name !== oldRank.name) {
-                showRankupModal(newRank);
-            }
+            await upsertProfileFields(currentUser.id, { xp: currentUser.xp });
+            if (newRank.name !== oldRank.name) showRankupModal(newRank);
         }
 
         document.getElementById('runBtn').onclick = async () => {
@@ -1768,7 +1756,6 @@
             if(Object.keys(params).length === 0) return showToast('Lütfen en az bir alan doldurun', 'error');
             if (activeQuery === 'adsoyad' && (!params.ad || !params.soyad)) return showToast('Ad ve Soyad alanlarını birlikte doldurun.', 'error');
 
-            // GÜNLÜK 10 SORGU LİMİTİ (FREE)
             const isUnlimited = currentUser.is_admin === 1 || currentUser.is_vip === 1;
             if (!isUnlimited) {
                 await refreshTodayQueryCount();
@@ -1804,7 +1791,6 @@
                     document.getElementById('tableBody').innerHTML = `<tr><td colspan="10" style="text-align:center; padding:40px;"><div style="font-size:3rem; margin-bottom:10px;">🔍</div><h3 style="color:var(--text-main); margin-bottom:5px;">Kayıt Bulunamadı</h3><p style="color:var(--text-muted); font-size:0.85rem;">Girdiğiniz bilgilere ait herhangi bir sonuç sistemde yer almıyor. (+${XP_PER_QUERY} XP kazandın)</p></td></tr>`;
                     return;
                 }
-
                 saveHistory(cfg.title);
                 await refreshStats();
                 currentResults = rows;
@@ -1821,10 +1807,7 @@
                 document.getElementById('resultSummary').innerText = `${rows.length} kayıt bulundu. (+${XP_PER_QUERY} XP kazandın!)`;
                 document.getElementById('downloadBtn').classList.remove('hidden');
             } catch(e) { showToast(e.message, 'error'); }
-            finally {
-                document.getElementById('runBtn').innerHTML = '<i class="ph ph-magnifying-glass"></i> Sorgula';
-                document.getElementById('runBtn').disabled = false;
-            }
+            finally { document.getElementById('runBtn').innerHTML = '<i class="ph ph-magnifying-glass"></i> Sorgula'; document.getElementById('runBtn').disabled = false; }
         };
 
         async function logQuery(queryType, params, resultCount) {
@@ -1906,7 +1889,10 @@
                 document.getElementById('statTotalQueries').innerText = (totalCount || 0).toLocaleString('tr-TR');
                 document.getElementById('statTodayQueries').innerText = (todayCount || 1).toLocaleString('tr-TR');
                 const heroQ = document.getElementById('heroQueries'); if (heroQ) heroQ.innerText = totalCount || 0;
-                try { const { count: memCount } = await supabaseClient.from('profiles').select('*', { count: 'exact', head: true }); if (memCount) document.getElementById('statTotalMembers').innerText = memCount.toLocaleString('tr-TR'); } catch(e) {}
+                try {
+                    const { count: memCount } = await supabaseClient.from('profiles').select('*', { count: 'exact', head: true });
+                    if (memCount) document.getElementById('statTotalMembers').innerText = memCount.toLocaleString('tr-TR');
+                } catch(e) {}
             } catch(e) {}
         }
 
@@ -1929,7 +1915,6 @@
             container.innerHTML = h.map(i => `<div class="feed-item"><div class="feed-left"><div class="feed-avatar ${av.frameClass}">${av.imgHtml}${av.hatHtml}</div><div><div class="feed-user">${currentUser.username || 'Kullanıcı'}</div><div class="feed-desc">${i.title} sorgusu çalıştırıldı — +5 XP kazanıldı.</div></div></div><div class="feed-time">${i.time}</div></div>`).join('');
         }
 
-        // SON AKTİF ÜYELER (GERÇEK VERİ)
         async function loadRecentLogins() {
             try {
                 const { data, error } = await supabaseClient.from('profiles').select('*').order('last_login', { ascending: false }).limit(5);
@@ -1960,7 +1945,6 @@
             } catch(e) {}
         }
 
-        // TÜM ÜYELER SAYFASI
         async function loadAllMembers() {
             const grid = document.getElementById('membersGrid');
             grid.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:30px; grid-column:1/-1;">Yükleniyor...</div>';
@@ -2019,7 +2003,6 @@
         document.getElementById('memberSearchInput')?.addEventListener('input', renderMembersGrid);
         document.getElementById('memberFilterSelect')?.addEventListener('change', renderMembersGrid);
 
-        // MARKET & VIP
         function updateMarketUI() {
             const coinEl = document.getElementById('marketCoinBalance');
             const vipEl = document.getElementById('marketVipStatus');
@@ -2029,30 +2012,25 @@
                 else { vipEl.className = 'badge badge-free'; vipEl.innerText = 'Free Üye'; }
             }
         }
-        async function saveUserAccess(fields) {
-            try { await supabaseClient.from('user_access').update(fields).eq('user_id', currentUser.id); } catch(e) {}
-            try { await supabaseClient.from('profiles').update(fields).eq('id', currentUser.id); } catch(e) {}
-        }
         document.getElementById('buyVipBtn').onclick = async () => {
             if (currentUser.is_vip === 1) return showToast('Zaten VIP üyesin!', 'error');
             if ((currentUser.sc_coin || 0) < 500) return showToast('Yetersiz Syncra Coin! Discord: wolwescim üzerinden yükleme yapabilirsin.', 'error');
             currentUser.sc_coin -= 500; currentUser.is_vip = 1;
-            await saveUserAccess({ sc_coin: currentUser.sc_coin, is_vip: 1 });
+            await upsertProfileFields(currentUser.id, { sc_coin: currentUser.sc_coin, is_vip: 1 });
             updateProfileUI(); updateMarketUI(); renderCosmeticSelectors();
             showToast('Tebrikler! Syncra VIP üyeliğin aktifleşti! 👑');
         };
         document.getElementById('buyVipHatPackBtn').onclick = async () => {
             if ((currentUser.sc_coin || 0) < 150) return showToast('Yetersiz Syncra Coin!', 'error');
             currentUser.sc_coin -= 150;
-            await saveUserAccess({ sc_coin: currentUser.sc_coin });
+            await upsertProfileFields(currentUser.id, { sc_coin: currentUser.sc_coin });
             updateProfileUI(); updateMarketUI();
             showToast('VIP Şapka Paketi hesabına eklendi!');
         };
         document.getElementById('buyDiamondFrameBtn').onclick = async () => {
             if ((currentUser.sc_coin || 0) < 100) return showToast('Yetersiz Syncra Coin!', 'error');
             currentUser.sc_coin -= 100; currentUser.avatar_frame = 'diamond';
-            await saveUserAccess({ sc_coin: currentUser.sc_coin });
-            try { await supabaseClient.from('profiles').update({ avatar_frame: 'diamond' }).eq('id', currentUser.id); } catch(e) {}
+            await upsertProfileFields(currentUser.id, { sc_coin: currentUser.sc_coin, avatar_frame: 'diamond' });
             updateProfileUI(); updateMarketUI(); renderCosmeticSelectors();
             showToast('Elmas çerçeve açıldı ve profilinde uygulandı!');
         };
@@ -2060,28 +2038,20 @@
             navigator.clipboard.writeText('wolwescim').then(() => showToast('Discord kullanıcı adı kopyalandı: wolwescim'));
         };
 
-        // ADMIN FONKSİYONLARI
         async function loadAdminUsers() {
-            const { data: profiles, error: profErr } = await supabaseClient.from('profiles').select('*');
-            let accessList = [];
-            try { const r = await supabaseClient.from('user_access').select('*'); accessList = r.data || []; } catch(e) {}
+            const { data: profiles, error: profErr } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
             if (profErr) return document.getElementById('adminTableBody').innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${profErr.message}</td></tr>`;
-            const accessMap = new Map(accessList.map(a => [a.user_id, a]));
-            const data = (profiles || []).map(p => ({ ...p, user_access: accessMap.get(p.id) ? [accessMap.get(p.id)] : [] }));
             const tbody = document.getElementById('adminTableBody');
-            tbody.innerHTML = data.map(u => {
-                const access = Array.isArray(u.user_access) ? u.user_access[0] : u.user_access;
-                const isAdmin = (Number(access?.is_admin) === 1) || (Number(u.is_admin) === 1);
-                const isVip = (Number(access?.is_vip) === 1) || (Number(u.is_vip) === 1);
+            tbody.innerHTML = (profiles || []).map(u => {
+                const isAdmin = Number(u.is_admin) === 1;
+                const isVip = Number(u.is_vip) === 1;
                 const xp = Number(u.xp || 0);
                 const rank = getRankByXp(xp).name;
                 return `<tr>
                     <td data-label="Kullanıcı"><b>${u.username || '-'}</b></td>
                     <td data-label="E-Posta">${u.email || '-'}</td>
                     <td data-label="Rütbe / XP"><span class="badge badge-credit">${rank} · ${xp} XP</span></td>
-                    <td data-label="Rol">
-                        <span class="badge ${isAdmin ? 'badge-admin' : isVip ? 'badge-vip' : 'badge-free'}">${isAdmin ? 'Admin' : isVip ? 'VIP' : 'Free'}</span>
-                    </td>
+                    <td data-label="Rol"><span class="badge ${isAdmin ? 'badge-admin' : isVip ? 'badge-vip' : 'badge-free'}">${isAdmin ? 'Admin' : isVip ? 'VIP' : 'Free'}</span></td>
                     <td data-label="İşlem">
                         <button onclick="toggleAdmin('${u.id}', ${isAdmin ? 1 : 0})" style="color:#fff; font-size:0.7rem; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; background:${isAdmin ? '#ef4444' : '#10b981'}; margin-bottom:4px;">${isAdmin ? 'Adminliği Al' : 'Admin Yap'}</button>
                         <button onclick="toggleVip('${u.id}', ${isVip ? 1 : 0})" style="color:#000; font-size:0.7rem; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; background:#f59e0b; margin-bottom:4px;">${isVip ? 'VIP Kaldır' : 'VIP Yap'}</button>
@@ -2093,8 +2063,7 @@
 
         window.toggleVip = async function(id, currentStatus) {
             const newVal = currentStatus === 1 ? 0 : 1;
-            try { await supabaseClient.from('user_access').update({ is_vip: newVal }).eq('user_id', id); } catch(e) {}
-            try { await supabaseClient.from('profiles').update({ is_vip: newVal }).eq('id', id); } catch(e) {}
+            await upsertProfileFields(id, { is_vip: newVal });
             showToast('VIP durumu güncellendi!'); loadAdminUsers();
         };
 
@@ -2196,8 +2165,7 @@
 
         window.toggleAdmin = async function(id, currentStatus) {
             const newVal = currentStatus === 1 ? 0 : 1;
-            try { await supabaseClient.from('user_access').update({ is_admin: newVal }).eq('user_id', id); } catch(e) {}
-            try { await supabaseClient.from('profiles').update({ is_admin: newVal }).eq('id', id); } catch(e) {}
+            await upsertProfileFields(id, { is_admin: newVal });
             showToast('Yetki güncellendi!'); loadAdminUsers();
         };
 
@@ -2211,9 +2179,8 @@
         document.getElementById('saveNewPwdBtn').onclick = async () => {
             const newP = document.getElementById('newPasswordInput').value;
             if(!newP) return showToast('Boş olamaz', 'error');
-            const { error } = await supabaseClient.from('profiles').update({ password: newP }).eq('id', selectedPwdId);
-            if(error) showToast(error.message, 'error');
-            else { showToast('Şifre güncellendi!'); document.getElementById('pwdModal').classList.remove('show'); loadAdminUsers(); }
+            await upsertProfileFields(selectedPwdId, { password: newP });
+            showToast('Şifre güncellendi!'); document.getElementById('pwdModal').classList.remove('show'); loadAdminUsers();
         };
 
         let selectedCreditId = null;
@@ -2226,9 +2193,8 @@
         document.getElementById('saveCreditBtn').onclick = async () => {
             const newBalance = parseInt(document.getElementById('newCreditInput').value);
             if(isNaN(newBalance) || newBalance < 0) return showToast('Geçerli bir miktar girin', 'error');
-            const { error } = await supabaseClient.from('user_access').update({ credits: newBalance }).eq('user_id', selectedCreditId);
-            if(error) showToast(error.message, 'error');
-            else { showToast(`Değer ${newBalance} olarak güncellendi!`); document.getElementById('creditModal').classList.remove('show'); loadAdminUsers(); }
+            await upsertProfileFields(selectedCreditId, { credits: newBalance });
+            showToast(`Değer ${newBalance} olarak güncellendi!`); document.getElementById('creditModal').classList.remove('show'); loadAdminUsers();
         };
 
         async function checkAuth() {
@@ -2259,9 +2225,7 @@
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) throw error;
                 const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', data.user.id).maybeSingle();
-                let access = null;
-                try { const r = await supabaseClient.from('user_access').select('*').eq('user_id', data.user.id).maybeSingle(); access = r.data; } catch(e) {}
-                const isAdmin = (Number(access?.is_admin) === 1) || (Number(profile?.is_admin) === 1);
+                const isAdmin = Number(profile?.is_admin) === 1;
                 if (!isAdmin) { await supabaseClient.auth.signOut(); errEl.textContent = 'Bu hesap yönetici değil.'; errEl.classList.remove('hidden'); return; }
                 document.getElementById('adminLoginModal').classList.remove('show');
                 document.getElementById('maintenance-screen').style.display = 'none'; document.getElementById('adminLoginBtn').style.display = 'none';
