@@ -2335,4 +2335,44 @@
         };
     </script>
 </body>
+    <div id="tr-block-screen" style="position:fixed;inset:0;background:#050505;z-index:99999999;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;color:#fff;font-family:'Inter',sans-serif;">
+  <div style="font-size:4rem;margin-bottom:16px;">🚫</div>
+  <h1 style="font-size:1.8rem;font-weight:900;margin-bottom:10px;">Erişim Engellendi</h1>
+  <p style="font-size:0.95rem;color:#9a9a9a;max-width:460px;line-height:1.6;">
+    Bu siteye Türkiye'den erişim kısıtlanmıştır. Devam etmek için <b style="color:#fff;">VPN</b> kullanarak farklı bir ülkeden bağlanmalısın.
+  </p>
+</div>
+
+<script>
+(async function checkCountry() {
+  try {
+    // Önce Vercel Edge Function'dan ülke bilgisini al
+    let country = null;
+    try {
+      const r = await fetch('/api/check-country');
+      const d = await r.json();
+      country = d.country;
+    } catch(e) {}
+
+    // Edge Function çalışmadıysa ipwho.is fallback
+    if (!country || country === 'UNKNOWN') {
+      try {
+        const r2 = await fetch('https://ipwho.is/');
+        const d2 = await r2.json();
+        country = d2.country_code;
+      } catch(e) {}
+    }
+
+    if (country === 'TR') {
+      document.getElementById('tr-block-screen').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      ['splash-screen','auth-screen','sidebar','main-content'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      window.skipSplash = () => {};
+    }
+  } catch(e) { console.warn('Ülke kontrolü yapılamadı:', e); }
+})();
+</script>
 </html>
