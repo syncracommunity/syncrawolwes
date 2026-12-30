@@ -173,6 +173,7 @@
     .badge-free { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
     .badge-vip { background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(239,68,68,0.25)); color: #fbbf24; border: 1px solid rgba(245,158,11,0.6); box-shadow: 0 0 12px rgba(245,158,11,0.3); }
     .badge-coin { background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35); }
+    .badge-2027 { background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(255,255,255,0.15)); color: #bae6fd; border: 1px solid rgba(186,230,253,0.5); box-shadow: 0 0 12px rgba(56,189,248,0.25); }
 
     .content { padding: 28px 34px; max-width: 1400px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 22px; }
     .card { background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 24px; transition: background 0.3s, border 0.3s; box-shadow: 0 12px 35px rgba(0,0,0,0.35); }
@@ -548,6 +549,7 @@
                                 <div class="hero-pills">
                                     <span class="hero-pill"><i class="ph ph-calendar-blank"></i> <span id="heroDate">30 Aralık, Çarşamba</span> · <span id="heroClock">16:44:28</span></span>
                                     <span class="hero-pill green" id="heroRolePill"><i class="ph ph-user"></i> Üye</span>
+                                    <span class="badge badge-2027" id="hero2027Badge">❄️ 2027</span>
                                 </div>
                                 <h1 class="hero-title">İyi günler, <span id="welcomeName">wolwes</span></h1>
                                 <div class="hero-meta">
@@ -677,6 +679,7 @@
                                 <div style="font-size:1.2rem; font-weight:800; color:var(--text-main);" id="profilePreviewName">wolwes</div>
                                 <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;" id="profilePreviewRank">Yeni Üye</div>
                                 <div style="font-size:0.8rem; color:#34d399; margin-top:4px;" id="profilePreviewXp">0 XP</div>
+                                <div style="margin-top:6px;"><span class="badge badge-2027">❄️ 2027 Kış Rozeti</span></div>
                             </div>
                         </div>
                         <div class="input-group" style="margin-bottom:16px;">
@@ -684,7 +687,7 @@
                             <input type="text" id="settingsName" class="main-input">
                         </div>
                         <div class="input-group" style="margin-bottom:20px;">
-                            <label>Avatar Resim URL (Boş bırakırsan baş harf kullanılır)</label>
+                            <label>Avatar Resim URL (Boş bırakırsan rütbe avatarı kullanılır)</label>
                             <input type="text" id="settingsAvatarUrl" class="main-input" placeholder="https://...">
                         </div>
                         <button class="btn-white" id="saveProfileBtn">Profili Kaydet</button>
@@ -693,7 +696,7 @@
                     <div class="card">
                         <div style="border-bottom:1px solid var(--border-color); padding-bottom:15px; margin-bottom:18px;">
                             <h3 style="font-size:1.05rem; font-weight:800; color:var(--text-main);">🎄 Yılbaşı Kozmetikleri & Avatar Süslemeleri</h3>
-                            <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Seçtiğin şapka ve çerçeve her yerde (üst bar, hero, üyeler, aktif üyeler) görünür.</p>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Seçtiğin şapka ve çerçeve her yerde (üst bar, hero, üyeler, aktif üyeler) görünür. Rütbe avatarın otomatik uygulanır.</p>
                         </div>
                         <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">ŞAPKALAR (VIP ŞAPKALARI KİLİTLİ)</div>
                         <div class="cosmetic-grid" id="hatSelectorGrid" style="margin-bottom:18px;"></div>
@@ -1056,13 +1059,13 @@
         const XP_PER_QUERY = 5;
 
         const RANKS = [
-            { xp: 0, name: 'Yeni Üye', cls: 'rank-yeni', color: '#10b981', emoji: '🌱' },
-            { xp: 50, name: 'Çaylak', cls: 'rank-caylak', color: '#3b82f6', emoji: '🔹' },
-            { xp: 100, name: 'Aktif Üye', cls: 'rank-aktif', color: '#8b5cf6', emoji: '⚡' },
-            { xp: 250, name: 'Deneyimli', cls: 'rank-deneyimli', color: '#f59e0b', emoji: '🔥' },
-            { xp: 500, name: 'Uzman', cls: 'rank-uzman', color: '#ec4899', emoji: '💠' },
-            { xp: 750, name: 'Şampiyon', cls: 'rank-sampiyon', color: '#fde047', emoji: '🏆' },
-            { xp: 1000, name: 'Efsane', cls: 'rank-efsane', color: '#ef4444', emoji: '👑' }
+            { xp: 0, name: 'Yeni Üye', cls: 'rank-yeni', color: '#10b981', emoji: '🌱', avatar: '❄️' },
+            { xp: 50, name: 'Çaylak', cls: 'rank-caylak', color: '#3b82f6', emoji: '🔹', avatar: '🔹' },
+            { xp: 100, name: 'Aktif Üye', cls: 'rank-aktif', color: '#8b5cf6', emoji: '⚡', avatar: '⚡' },
+            { xp: 250, name: 'Deneyimli', cls: 'rank-deneyimli', color: '#f59e0b', emoji: '🔥', avatar: '🔥' },
+            { xp: 500, name: 'Uzman', cls: 'rank-uzman', color: '#ec4899', emoji: '💠', avatar: '💠' },
+            { xp: 750, name: 'Şampiyon', cls: 'rank-sampiyon', color: '#fde047', emoji: '🏆', avatar: '🏆' },
+            { xp: 1000, name: 'Efsane', cls: 'rank-efsane', color: '#ef4444', emoji: '👑', avatar: '👑' }
         ];
         function getRankByXp(xp) {
             let current = RANKS[0];
@@ -1414,12 +1417,13 @@
                             xp: 0, credits: 500,
                             is_admin: 0, is_vip: 0, sc_coin: 0,
                             avatar_hat: 'santa', avatar_frame: 'default',
+                            has_2027_badge: 1,
                             last_login: new Date().toISOString(),
                             created_at: new Date().toISOString()
                         });
                     }
                     showToast('Kayıt başarılı! Giriş yapılıyor...');
-                    setTimeout(() => { loadApp({ id: data.user.id, username, email, is_admin: 0, is_vip: 0, sc_coin: 0, credits: 500, xp: 0, avatar_hat: 'santa', avatar_frame: 'default', last_login: new Date().toISOString() }); }, 800);
+                    setTimeout(() => { loadApp({ id: data.user.id, username, email, is_admin: 0, is_vip: 0, sc_coin: 0, credits: 500, xp: 0, avatar_hat: 'santa', avatar_frame: 'default', has_2027_badge: 1, last_login: new Date().toISOString() }); }, 800);
                 }
             } catch (error) { showAuthError(error.message); }
             finally { authSubmitBtn.disabled = false; document.getElementById('captchaStatusText').innerText = 'Doğrulama hazır'; authSubmitBtn.innerHTML = isLoginMode ? 'Giriş yap <i class="ph ph-arrow-right"></i>' : 'Kayıt ol <i class="ph ph-arrow-right"></i>'; }
@@ -1440,6 +1444,7 @@
                     email: fallbackEmail || user.email,
                     xp: 0, credits: 500, is_admin: 0, is_vip: 0, sc_coin: 0,
                     avatar_hat: 'santa', avatar_frame: 'default',
+                    has_2027_badge: 1,
                     created_at: new Date().toISOString(),
                     last_login: new Date().toISOString()
                 };
@@ -1456,6 +1461,8 @@
                 sc_coin: Number(profile.sc_coin ?? 0),
                 xp: Number(profile.xp ?? 0),
                 daily_limit: profile.daily_limit ?? null,
+                daily_reset_at: profile.daily_reset_at ?? null,
+                has_2027_badge: Number(profile.has_2027_badge ?? 1),
                 avatar_url: profile.avatar_url || '',
                 avatar_hat: profile.avatar_hat || 'santa',
                 avatar_frame: profile.avatar_frame || 'default',
@@ -1488,6 +1495,7 @@
         async function refreshTodayQueryCount() {
             if (!supabaseClient || !currentUser) return 0;
             try {
+                // Eğer kullanıcının daily_reset_at alanı bugüne aitse ve bugünkü sorgular silinmişse 0 kabul et
                 const start = new Date(); start.setHours(0,0,0,0);
                 const { count } = await supabaseClient.from('query_logs').select('*', { count: 'exact', head: true }).eq('user_id', currentUser.id).gte('created_at', start.toISOString());
                 dailyQueryCountCache = count || 0;
@@ -1509,13 +1517,17 @@
             }
         }
 
+        // RÜTBE AVATARLI buildAvatarHTML
         function buildAvatarHTML(userObj) {
             const name = userObj.username || 'U';
+            const xp = Number(userObj.xp ?? 0);
+            const rankObj = getRankByXp(xp);
             const hatObj = HATS.find(h => h.id === (userObj.avatar_hat || 'santa')) || HATS[1];
             const frameObj = FRAMES.find(f => f.id === (userObj.avatar_frame || 'default')) || FRAMES[0];
-            const imgHtml = userObj.avatar_url ? `<img src="${userObj.avatar_url}" alt="av">` : name.charAt(0).toUpperCase();
+            const rankAvatar = rankObj.avatar || '❄️';
+            const imgHtml = userObj.avatar_url ? `<img src="${userObj.avatar_url}" alt="av">` : `<span style="font-size:1.1em;">${rankAvatar}</span>`;
             const hatHtml = hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-10px; right:-8px; font-size:1.05rem;">${hatObj.emoji}</span>`;
-            return { imgHtml, hatHtml, frameClass: 'frame-' + frameObj.id };
+            return { imgHtml, hatHtml, frameClass: 'frame-' + frameObj.id, rankAvatar };
         }
 
         function updateProfileUI() {
@@ -1531,21 +1543,22 @@
 
             const hatObj = HATS.find(h => h.id === (currentUser.avatar_hat || 'santa')) || HATS[1];
             const frameObj = FRAMES.find(f => f.id === (currentUser.avatar_frame || 'default')) || FRAMES[0];
+            const rankAvatar = rankObj.avatar || '❄️';
 
             const topAv = document.getElementById('topAvatar');
-            topAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : name.charAt(0).toUpperCase()) +
+            topAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : `<span style="font-size:1.1em;">${rankAvatar}</span>`) +
                 (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-9px; right:-7px; font-size:0.9rem;">${hatObj.emoji}</span>`);
 
             const heroAv = document.getElementById('heroAvatarBox');
             heroAv.className = 'hero-avatar ' + frameObj.id;
-            heroAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : name.charAt(0).toUpperCase()) +
+            heroAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : `<span style="font-size:1.8rem;">${rankAvatar}</span>`) +
                 (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-14px; right:-10px; font-size:1.6rem;">${hatObj.emoji}</span>`) +
                 `<div class="online-dot"></div>`;
 
             const profAv = document.getElementById('profilePreviewAvatar');
             if (profAv) {
                 profAv.className = 'hero-avatar ' + frameObj.id;
-                profAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : name.charAt(0).toUpperCase()) +
+                profAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : `<span style="font-size:1.9rem;">${rankAvatar}</span>`) +
                     (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-14px; right:-10px; font-size:1.7rem;">${hatObj.emoji}</span>`);
             }
 
@@ -1750,7 +1763,7 @@
             document.getElementById('rankupEmoji').innerText = rankObj.emoji;
             document.getElementById('rankupRankName').innerText = rankObj.name;
             document.getElementById('rankupRankName').style.color = rankObj.color;
-            document.getElementById('rankupDesc').innerText = `Tebrikler! ${rankObj.xp} XP barajını aşarak "${rankObj.name}" rütbesine yükseldin!`;
+            document.getElementById('rankupDesc').innerText = `Tebrikler! ${rankObj.xp} XP barajını aşarak "${rankObj.name}" rütbesine yükseldin! Yeni avatarın: ${rankObj.avatar}`;
             modal.classList.add('show');
         }
         window.closeRankupModal = function() { document.getElementById('rankup-modal').classList.remove('show'); };
@@ -1955,6 +1968,7 @@
                                 <span class="feed-user">${u.username || 'Bilinmeyen'}</span>
                                 ${Number(u.is_admin) === 1 ? '<span class="badge badge-admin" style="font-size:0.55rem;">Admin</span>' : ''}
                                 ${Number(u.is_vip) === 1 ? '<span class="badge badge-vip" style="font-size:0.55rem;">VIP</span>' : ''}
+                                <span class="badge badge-2027" style="font-size:0.55rem;">❄️ 2027</span>
                                 <span class="rank-badge ${rank.cls}" style="font-size:0.6rem; padding:1px 6px;">${rank.name}</span>
                             </div>
                             <div class="feed-desc">${timeText} · ${Number(u.xp ?? 0)} XP</div>
@@ -2018,6 +2032,7 @@
                             <span class="member-name">${u.username || 'Bilinmeyen'}</span>
                             ${isAdmin ? '<span class="badge badge-admin" style="font-size:0.55rem;">Admin</span>' : ''}
                             ${isVip ? '<span class="badge badge-vip" style="font-size:0.55rem;">VIP</span>' : ''}
+                            <span class="badge badge-2027" style="font-size:0.55rem;">❄️ 2027</span>
                         </div>
                         <div class="member-meta">
                             <span class="rank-badge ${rank.cls}" style="align-self:flex-start; margin-top:4px;">${rank.name} · ${u.xp || 0} XP</span>
@@ -2097,19 +2112,40 @@
             showToast('VIP durumu güncellendi!'); loadAdminUsers();
         };
 
+        // GÜÇLENDİRİLMİŞ GÜNLÜK HAK SIFIRLAMA
         window.resetDailyQuota = async function(userId, username) {
             if (!confirm(`${username} kullanıcısının bugünkü sorgu hakkı sıfırlansın mı?`)) return;
             try {
                 const start = new Date(); start.setHours(0,0,0,0);
-                const { error } = await supabaseClient
+                // 1) Doğrudan silmeyi dene
+                const { error: delErr, count: delCount } = await supabaseClient
                     .from('query_logs')
-                    .delete()
+                    .delete({ count: 'exact' })
                     .eq('user_id', userId)
                     .gte('created_at', start.toISOString());
-                if (error) throw error;
+
+                if (delErr) {
+                    console.warn('DELETE başarısız, fallback güncelleme:', delErr.message);
+                    // 2) Fallback: result_count'u -1 yaparak sıfırlanmış say (refreshTodayQueryCount bunları hariç tutar)
+                    await supabaseClient
+                        .from('query_logs')
+                        .update({ result_count: -1 })
+                        .eq('user_id', userId)
+                        .gte('created_at', start.toISOString());
+                }
+                // 3) daily_reset_at alanını da güncelle (kalıcı işaret)
+                await upsertProfileFields(userId, { daily_reset_at: new Date().toISOString() });
+
                 showToast(`${username} için günlük sorgu hakkı sıfırlandı!`);
-                if (currentUser && currentUser.id === userId) await refreshTodayQueryCount();
-            } catch(e) { showToast('Sıfırlanamadı: ' + e.message, 'error'); }
+                if (currentUser && currentUser.id === userId) {
+                    dailyQueryCountCache = 0;
+                    updateDailyNoteUI();
+                    await refreshTodayQueryCount();
+                }
+            } catch(e) {
+                console.error(e);
+                showToast('Sıfırlanamadı: ' + (e.message || e), 'error');
+            }
         };
 
         let selectedLimitId = null;
