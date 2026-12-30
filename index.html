@@ -1022,6 +1022,18 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="limitModal">
+        <div class="modal-box">
+            <h3 style="font-size:1.3rem; font-weight:800; color:var(--text-main); margin-bottom:10px;">Günlük Limit Değiştir</h3>
+            <p id="limitSub" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:15px;"></p>
+            <input type="number" id="newLimitInput" placeholder="Boş = varsayılan 10, 0 = sınırsız" style="width:100%; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-main); padding:14px; border-radius:16px; outline:none; margin-bottom:20px;">
+            <div style="display:flex; gap:12px;">
+                <button style="flex:1; background:transparent; border:1px solid var(--border-color); color:var(--text-main); padding:14px; border-radius:16px; font-weight:600; cursor:pointer;" onclick="document.getElementById('limitModal').classList.remove('show')">İptal</button>
+                <button style="flex:1; background:#a855f7; border:none; color:#fff; padding:14px; border-radius:16px; font-weight:700; cursor:pointer;" id="saveLimitBtn">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let supabaseClient = null;
         try {
@@ -1361,19 +1373,16 @@
         tabLoginBtn.onclick = () => setAuthMode(true);
         tabRegisterBtn.onclick = () => setAuthMode(false);
 
-        // TEK TABLO YAZMA YARDIMCISI
         async function upsertProfileFields(userId, fields) {
-    try {
-        // Önce update dene
-        const { error: updErr } = await supabaseClient.from('profiles').update(fields).eq('id', userId);
-        if (updErr) {
-            console.warn('profiles update:', updErr.message);
-            // Update başarısızsa upsert dene
-            const { error: upsErr } = await supabaseClient.from('profiles').upsert({ id: userId, ...fields }, { onConflict: 'id' });
-            if (upsErr) console.warn('profiles upsert:', upsErr.message);
+            try {
+                const { error: updErr } = await supabaseClient.from('profiles').update(fields).eq('id', userId);
+                if (updErr) {
+                    console.warn('profiles update:', updErr.message);
+                    const { error: upsErr } = await supabaseClient.from('profiles').upsert({ id: userId, ...fields }, { onConflict: 'id' });
+                    if (upsErr) console.warn('profiles upsert:', upsErr.message);
+                }
+            } catch(e) { console.warn('upsertProfileFields catch:', e); }
         }
-    } catch(e) { console.warn('upsertProfileFields catch:', e); }
-}
 
         authSubmitBtn.addEventListener('click', async () => {
             if (!supabaseClient) return showToast('Veritabanı bağlantısı kurulamadı.', 'error');
@@ -1424,7 +1433,6 @@
                 const res = await supabaseClient.from('profiles').select('*').eq('id', user.id).maybeSingle();
                 profile = res.data;
             } catch(e) {}
-            // Profil yoksa oluştur (ör: eski kullanıcı veya trigger çakışması)
             if (!profile) {
                 const newProf = {
                     id: user.id,
@@ -1447,6 +1455,7 @@
                 is_vip: Number(profile.is_vip ?? 0),
                 sc_coin: Number(profile.sc_coin ?? 0),
                 xp: Number(profile.xp ?? 0),
+                daily_limit: profile.daily_limit ?? null,
                 avatar_url: profile.avatar_url || '',
                 avatar_hat: profile.avatar_hat || 'santa',
                 avatar_frame: profile.avatar_frame || 'default',
@@ -1490,11 +1499,13 @@
         function updateDailyNoteUI() {
             const el = document.getElementById('heroDailyNote');
             if (!el) return;
-            if (currentUser?.is_admin === 1 || currentUser?.is_vip === 1) {
-                el.innerHTML = `<span style="color:#fbbf24; font-weight:700;">⭐ Sınırsız Sorgu (VIP/Admin)</span>`;
+            const customLimit = currentUser.daily_limit;
+            if (currentUser?.is_admin === 1 || currentUser?.is_vip === 1 || customLimit === 0) {
+                el.innerHTML = `<span style="color:#fbbf24; font-weight:700;">⭐ Sınırsız Sorgu</span>`;
             } else {
-                const remain = Math.max(0, DAILY_FREE_LIMIT - dailyQueryCountCache);
-                el.innerHTML = `Bugün kalan: <b style="color:${remain > 0 ? '#34d399' : '#ef4444'};">${remain}/${DAILY_FREE_LIMIT}</b>`;
+                const limit = (customLimit !== null && customLimit !== undefined) ? customLimit : DAILY_FREE_LIMIT;
+                const remain = Math.max(0, limit - dailyQueryCountCache);
+                el.innerHTML = `Bugün kalan: <b style="color:${remain > 0 ? '#34d399' : '#ef4444'};">${remain}/${limit}</b>`;
             }
         }
 
@@ -1744,15 +1755,15 @@
         }
         window.closeRankupModal = function() { document.getElementById('rankup-modal').classList.remove('show'); };
 
-       async function addXp(amount) {
-    if (!currentUser) return;
-    const oldRank = getRankByXp(currentUser.xp || 0);
-    currentUser.xp = Number(currentUser.xp || 0) + amount;
-    const newRank = getRankByXp(currentUser.xp);
-    updateProfileUI();
-    await upsertProfileFields(currentUser.id, { xp: currentUser.xp });
-    if (newRank.name !== oldRank.name) showRankupModal(newRank);
-}
+        async function addXp(amount) {
+            if (!currentUser) return;
+            const oldRank = getRankByXp(currentUser.xp || 0);
+            currentUser.xp = Number(currentUser.xp || 0) + amount;
+            const newRank = getRankByXp(currentUser.xp);
+            updateProfileUI();
+            await upsertProfileFields(currentUser.id, { xp: currentUser.xp });
+            if (newRank.name !== oldRank.name) showRankupModal(newRank);
+        }
 
         document.getElementById('runBtn').onclick = async () => {
             if (cooldownTimer) return showToast('Lütfen bekleyin...', 'error');
@@ -1762,10 +1773,12 @@
             if(Object.keys(params).length === 0) return showToast('Lütfen en az bir alan doldurun', 'error');
             if (activeQuery === 'adsoyad' && (!params.ad || !params.soyad)) return showToast('Ad ve Soyad alanlarını birlikte doldurun.', 'error');
 
-            const isUnlimited = currentUser.is_admin === 1 || currentUser.is_vip === 1;
+            const customLimit = currentUser.daily_limit;
+            const isUnlimited = currentUser.is_admin === 1 || currentUser.is_vip === 1 || customLimit === 0;
             if (!isUnlimited) {
                 await refreshTodayQueryCount();
-                if (dailyQueryCountCache >= DAILY_FREE_LIMIT) {
+                const limit = (customLimit !== null && customLimit !== undefined) ? customLimit : DAILY_FREE_LIMIT;
+                if (dailyQueryCountCache >= limit) {
                     return showToast('Günlük sorgu limitine ulaştın! Sınırsız sorgu için Syncra VIP alabilirsin.', 'error');
                 }
             }
@@ -1923,14 +1936,14 @@
 
         async function loadRecentLogins() {
             try {
-                const { data, error } = await supabaseClient.from('profiles').select('*').order('last_login', { ascending: false }).limit(5);
+                const { data, error } = await supabaseClient.from('profiles').select('*').order('last_login', { ascending: false, nullsFirst: false }).limit(5);
                 const list = document.getElementById('recentLogins');
                 const cnt = document.getElementById('recentActiveCount');
                 if (error || !data || data.length === 0) return list.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:16px; font-size:0.85rem;">Henüz aktif üye verisi yok.</div>';
                 if (cnt) cnt.innerText = data.length;
                 list.innerHTML = data.map(u => {
                     const av = buildAvatarHTML(u);
-                    const rank = getRankByXp(u.xp || 0);
+                    const rank = getRankByXp(Number(u.xp ?? 0));
                     const isOnline = u.last_login && (Date.now() - new Date(u.last_login).getTime()) < 5 * 60 * 1000;
                     const timeText = u.last_login ? new Date(u.last_login).toLocaleString('tr-TR', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }) : 'Bilinmiyor';
                     return `<div class="active-user-card">
@@ -1944,7 +1957,7 @@
                                 ${Number(u.is_vip) === 1 ? '<span class="badge badge-vip" style="font-size:0.55rem;">VIP</span>' : ''}
                                 <span class="rank-badge ${rank.cls}" style="font-size:0.6rem; padding:1px 6px;">${rank.name}</span>
                             </div>
-                            <div class="feed-desc">${timeText} · ${u.xp || 0} XP</div>
+                            <div class="feed-desc">${timeText} · ${Number(u.xp ?? 0)} XP</div>
                         </div>
                     </div>`;
                 }).join('');
@@ -1952,28 +1965,26 @@
         }
 
         async function loadAllMembers() {
-    const grid = document.getElementById('membersGrid');
-    grid.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:30px; grid-column:1/-1;">Yükleniyor...</div>';
-    try {
-        const { data: profiles, error } = await supabaseClient
-            .from('profiles')
-            .select('*')
-            .order('last_login', { ascending: false, nullsFirst: false });
-        if (error) throw error;
-
-        allMembersCache = (profiles || []).map(p => ({
-            ...p,
-            xp: Number(p.xp ?? 0),
-            is_admin: Number(p.is_admin ?? 0),
-            is_vip: Number(p.is_vip ?? 0),
-            sc_coin: Number(p.sc_coin ?? 0)
-        }));
-
-        renderMembersGrid();
-    } catch(e) {
-        grid.innerHTML = `<div style="text-align:center; color:#ef4444; padding:30px; grid-column:1/-1;">Hata: ${e.message}</div>`;
-    }
-}
+            const grid = document.getElementById('membersGrid');
+            grid.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:30px; grid-column:1/-1;">Yükleniyor...</div>';
+            try {
+                const { data: profiles, error } = await supabaseClient
+                    .from('profiles')
+                    .select('*')
+                    .order('last_login', { ascending: false, nullsFirst: false });
+                if (error) throw error;
+                allMembersCache = (profiles || []).map(p => ({
+                    ...p,
+                    xp: Number(p.xp ?? 0),
+                    is_admin: Number(p.is_admin ?? 0),
+                    is_vip: Number(p.is_vip ?? 0),
+                    sc_coin: Number(p.sc_coin ?? 0)
+                }));
+                renderMembersGrid();
+            } catch(e) {
+                grid.innerHTML = `<div style="text-align:center; color:#ef4444; padding:30px; grid-column:1/-1;">Hata: ${e.message}</div>`;
+            }
+        }
 
         function renderMembersGrid() {
             const grid = document.getElementById('membersGrid');
@@ -2072,7 +2083,9 @@
                     <td data-label="İşlem">
                         <button onclick="toggleAdmin('${u.id}', ${isAdmin ? 1 : 0})" style="color:#fff; font-size:0.7rem; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; background:${isAdmin ? '#ef4444' : '#10b981'}; margin-bottom:4px;">${isAdmin ? 'Adminliği Al' : 'Admin Yap'}</button>
                         <button onclick="toggleVip('${u.id}', ${isVip ? 1 : 0})" style="color:#000; font-size:0.7rem; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; background:#f59e0b; margin-bottom:4px;">${isVip ? 'VIP Kaldır' : 'VIP Yap'}</button>
-                        <button onclick="openPwdModal('${u.id}', '${u.username}')" style="background:var(--btn-light); color:var(--btn-text); font-size:0.7rem; padding:5px 10px; border-radius:8px; border:none; cursor:pointer;">Şifre Değiştir</button>
+                        <button onclick="openPwdModal('${u.id}', '${u.username}')" style="background:var(--btn-light); color:var(--btn-text); font-size:0.7rem; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; margin-bottom:4px;">Şifre Değiştir</button>
+                        <button onclick="resetDailyQuota('${u.id}', '${u.username}')" style="background:#0ea5e9; color:#fff; font-size:0.7rem; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; margin-bottom:4px;">Günlük Hakkı Sıfırla</button>
+                        <button onclick="openDailyLimitModal('${u.id}', '${u.username}', ${u.daily_limit ?? 'null'})" style="background:#a855f7; color:#fff; font-size:0.7rem; padding:5px 10px; border-radius:8px; border:none; cursor:pointer; margin-bottom:4px;">Limit Değiştir</button>
                     </td>
                 </tr>`;
             }).join('');
@@ -2082,6 +2095,38 @@
             const newVal = currentStatus === 1 ? 0 : 1;
             await upsertProfileFields(id, { is_vip: newVal });
             showToast('VIP durumu güncellendi!'); loadAdminUsers();
+        };
+
+        window.resetDailyQuota = async function(userId, username) {
+            if (!confirm(`${username} kullanıcısının bugünkü sorgu hakkı sıfırlansın mı?`)) return;
+            try {
+                const start = new Date(); start.setHours(0,0,0,0);
+                const { error } = await supabaseClient
+                    .from('query_logs')
+                    .delete()
+                    .eq('user_id', userId)
+                    .gte('created_at', start.toISOString());
+                if (error) throw error;
+                showToast(`${username} için günlük sorgu hakkı sıfırlandı!`);
+                if (currentUser && currentUser.id === userId) await refreshTodayQueryCount();
+            } catch(e) { showToast('Sıfırlanamadı: ' + e.message, 'error'); }
+        };
+
+        let selectedLimitId = null;
+        window.openDailyLimitModal = function(id, username, currentLimit) {
+            selectedLimitId = id;
+            document.getElementById('limitSub').innerText = `${username} için günlük limit (Boş = varsayılan 10, 0 = sınırsız):`;
+            document.getElementById('newLimitInput').value = currentLimit ?? '';
+            document.getElementById('limitModal').classList.add('show');
+        };
+        document.getElementById('saveLimitBtn').onclick = async () => {
+            const val = document.getElementById('newLimitInput').value.trim();
+            const limitVal = val === '' ? null : parseInt(val);
+            if (limitVal !== null && (isNaN(limitVal) || limitVal < 0)) return showToast('Geçerli bir sayı gir (0 = sınırsız)', 'error');
+            await upsertProfileFields(selectedLimitId, { daily_limit: limitVal });
+            showToast('Günlük limit güncellendi!');
+            document.getElementById('limitModal').classList.remove('show');
+            loadAdminUsers();
         };
 
         async function loadQueryLogs() {
