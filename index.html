@@ -1362,14 +1362,32 @@
                     let ipAddress = 'Bilinmiyor', country = 'Bilinmiyor';
                     try { const ipRes = await fetch('https://ipapi.co/json/'); const ipData = await ipRes.json(); ipAddress = ipData.ip || 'Bilinmiyor'; country = ipData.country_name || 'Bilinmiyor'; } catch(e) {}
                     supabaseClient.from('profiles').update({ last_login: new Date() }).eq('id', data.user.id).then(()=>{});
-                    await supabaseClient.from('login_logs').insert([{ user_id: data.user.id, username: data.user.email.split('@')[0], ip_address: ipAddress, country: country, user_agent: navigator.userAgent }]).catch(()=>{});
+                    try {
+    await supabaseClient.from('login_logs').insert([{
+        user_id: data.user.id,
+        username: data.user.email.split('@')[0],
+        ip_address: ipAddress,
+        country: country,
+        user_agent: navigator.userAgent
+    }]);
+} catch(e) { console.warn('login_logs yazılamadı:', e); }
                     await fetchUserAndLoad(data.user, email);
                 } else {
                     const { data, error } = await supabaseClient.auth.signUp({ email, password });
                     if (error) throw error;
                     if (data.user) {
-                        await supabaseClient.from('profiles').insert([{ id: data.user.id, username: username, email: email, password: password, xp: 0, avatar_hat: 'santa', avatar_frame: 'default' }]).catch(()=>{});
-                        await supabaseClient.from('user_access').insert([{ user_id: data.user.id, credits: 500, is_admin: 0 }]).catch(()=>{});
+                        try {
+    await supabaseClient.from('profiles').insert([{
+        id: data.user.id, username, email, password,
+        xp: 0, avatar_hat: 'santa', avatar_frame: 'default'
+    }]);
+} catch(e) { console.warn('profiles insert hatası:', e); }
+
+try {
+    await supabaseClient.from('user_access').insert([{
+        user_id: data.user.id, credits: 500, is_admin: 0
+    }]);
+} catch(e) { console.warn('user_access insert hatası:', e); }
                     }
                     showToast('Kayıt başarılı! Giriş yapılıyor...');
                     setTimeout(() => { loadApp({ id: data.user.id, username: username, email: email, is_admin: 0, credits: 500, xp: 0, avatar_hat: 'santa', avatar_frame: 'default' }); }, 800);
