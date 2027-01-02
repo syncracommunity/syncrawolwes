@@ -69,6 +69,13 @@
     .xmas-bulb.c-blue { background: #60a5fa; box-shadow: 0 0 10px #60a5fa, 0 0 20px #60a5fa; }
     .xmas-bulb.c-white { background: #ffffff; box-shadow: 0 0 10px #ffffff, 0 0 20px #ffffff; }
 
+    .syncra-svg-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; vertical-align: middle; flex-shrink: 0; }
+    .syncra-svg-icon svg { width: 100%; height: 100%; }
+    .ach-emoji .syncra-svg-icon, .cosmetic-emoji .syncra-svg-icon { width: 26px; height: 26px; color: var(--accent); }
+    .rankup-emoji .syncra-svg-icon { width: 52px; height: 52px; color: var(--rankup-color, #f59e0b); }
+    .tx-pos { color: #10b981; font-weight: 700; }
+    .tx-neg { color: #ef4444; font-weight: 700; }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
@@ -109,7 +116,7 @@
     #rankup-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(10px); z-index: 100001; display: none; justify-content: center; align-items: center; padding: 20px; }
     #rankup-modal.show { display: flex; }
     .rankup-box { background: linear-gradient(145deg, #1a0b0d, #0a0506); border: 2px solid var(--rankup-color, #f59e0b); border-radius: 28px; padding: 36px 32px; max-width: 430px; width: 100%; text-align: center; box-shadow: 0 0 70px var(--rankup-color, #f59e0b), 0 25px 60px rgba(0,0,0,0.9); animation: rankPop 0.4s ease; }
-    .rankup-emoji { font-size: 3.6rem; margin-bottom: 8px; display: block; }
+    .rankup-emoji { font-size: 3.6rem; margin-bottom: 8px; display: flex; justify-content: center; }
     .rankup-title { font-size: 1.4rem; font-weight: 900; background: linear-gradient(90deg, #fff, var(--rankup-color, #f59e0b), #fff); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 2.2s linear infinite; margin-bottom: 6px; }
     .rankup-rank { font-size: 1.8rem; font-weight: 900; color: var(--rankup-color, #f59e0b); margin: 6px 0 14px; }
     .rankup-btn { background: var(--rankup-color, #f59e0b); color: #000; border: none; padding: 12px 32px; border-radius: 12px; font-weight: 800; cursor: pointer; }
@@ -146,7 +153,7 @@
     .sidebar { width: 250px; background: var(--bg-dark); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; z-index: 100; flex-shrink: 0; }
     .brand { padding: 18px; font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 10px; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
     .brand-logo { width: 34px; height: 34px; border-radius: 10px; background: var(--card-bg-solid); border: 1px solid var(--border-color); display: grid; place-items: center; font-weight: 900; font-size: 1.1rem; position: relative; flex-shrink: 0; }
-    .santa-hat { position: absolute; top: -8px; right: -7px; font-size: 0.95rem; transform: rotate(15deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); pointer-events: none; z-index: 3; }
+    .santa-hat { position: absolute; top: -8px; right: -7px; display: inline-flex; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); pointer-events: none; z-index: 3; color: var(--accent); }
     body:not(.xmas-decor-enabled) .santa-hat.auto-xmas { display: none; }
     .brand-sub { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; margin-left: auto; }
     .sidebar-search { margin: 12px 14px 4px; position: relative; }
@@ -221,13 +228,13 @@
     .rank-step { background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; text-align: center; }
     .rank-step.reached { border-color: var(--accent); background: rgba(255,255,255,0.07); }
     .rank-step.current { box-shadow: 0 0 0 2px var(--accent); }
-    .rank-xp { font-size: 0.72rem; font-weight: 800; }
+    .rank-xp { font-size: 0.72rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
     .rank-name { font-size: 0.86rem; font-weight: 700; margin-top: 4px; }
 
     .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
-    .ach-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; text-align: center; opacity: 0.45; }
+    .ach-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 10px; text-align: center; opacity: 0.45; }
     .ach-item.unlocked { opacity: 1; border-color: #10b981; background: rgba(16,185,129,0.1); }
-    .ach-emoji { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+    .ach-emoji { display: flex; justify-content: center; margin-bottom: 6px; }
     .ach-name { font-size: 0.76rem; font-weight: 700; }
 
     .members-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
@@ -338,7 +345,7 @@
     .cosmetic-item.active { border-color: var(--accent); background: rgba(255,255,255,0.08); }
     .cosmetic-item.vip-only { border-color: rgba(245,158,11,0.45); }
     .cosmetic-item.locked { opacity: 0.45; cursor: not-allowed; }
-    .cosmetic-emoji { font-size: 1.45rem; display: block; margin-bottom: 5px; }
+    .cosmetic-emoji { display: flex; justify-content: center; margin-bottom: 6px; }
     .vip-tag { position: absolute; top: 4px; right: 4px; font-size: 0.54rem; font-weight: 900; background: #f59e0b; color: #000; padding: 2px 4px; border-radius: 4px; }
 
     .hero-avatar.frame-default, .feed-avatar.frame-default, .user-avatar.frame-default { border-color: rgba(255,255,255,0.25); }
@@ -400,7 +407,7 @@
     <div id="announcement-modal">
         <div class="announcement-modal-box">
             <div class="announcement-modal-icon"><i class="ph ph-megaphone"></i></div>
-            <div class="announcement-modal-title">📢 Syncra Duyurusu</div>
+            <div class="announcement-modal-title">Syncra Duyurusu</div>
             <div class="announcement-modal-text" id="announcement-modal-text">Duyuru metni buraya gelecek.</div>
             <button class="announcement-modal-btn" onclick="closeAnnouncementModal()"><i class="ph ph-check"></i> Anladım, Kapat</button>
         </div>
@@ -408,7 +415,7 @@
 
     <div id="rankup-modal">
         <div class="rankup-box" id="rankupBox">
-            <span class="rankup-emoji" id="rankupEmoji">🏆</span>
+            <span class="rankup-emoji" id="rankupEmoji"></span>
             <div class="rankup-title">RÜTBE ATLAYIŞI!</div>
             <div class="rankup-rank" id="rankupRankName">Çaylak</div>
             <p style="font-size:0.85rem; color:#c7c7c7; margin-bottom:20px;" id="rankupDesc">Tebrikler, yeni rütbene ulaştın!</p>
@@ -503,7 +510,7 @@
 
     <div class="sidebar" id="sidebar" style="display:none;">
         <div class="brand">
-            <div class="brand-logo">S<span class="santa-hat auto-xmas">🎅</span></div>
+            <div class="brand-logo">S<span class="santa-hat auto-xmas"><i class="ph ph-star"></i></span></div>
             <div>Syncra</div>
             <div class="brand-sub">2027</div>
         </div>
@@ -520,6 +527,7 @@
             <div class="nav-item" data-page="history" data-title="Sorgu Geçmişi"><i class="ph ph-clock-counter-clockwise"></i> Sorgu Geçmişi</div>
             <div class="nav-item" data-page="settings" data-title="Profil & Ayarlar"><i class="ph ph-user-circle"></i> Profil & Ayarlar</div>
             <div class="nav-item" data-page="market" data-title="Market & VIP"><i class="ph ph-storefront"></i> Market & VIP</div>
+            <div class="nav-item" data-page="wallet" data-title="Cüzdan Hareketleri"><i class="ph ph-wallet"></i> Cüzdan Hareketleri</div>
 
             <div class="nav-title">Sorgular</div>
             <div class="nav-item" data-page="tc" data-title="TC Sorgu"><i class="ph ph-identification-card"></i> TC Sorgu</div>
@@ -690,7 +698,7 @@
 
             <div id="leaderboardView" style="display:none;">
                 <div class="card">
-                    <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:18px;">🏆 Liderlik Tablosu</h2>
+                    <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:18px;">Liderlik Tablosu</h2>
                     <div style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
                         <button class="btn-white" onclick="renderLeaderboard('xp')">En Çok XP</button>
                         <button class="btn-dark" onclick="renderLeaderboard('followers')">En Çok Takipçi</button>
@@ -701,7 +709,7 @@
 
             <div id="tasksView" style="display:none;">
                 <div class="card">
-                    <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:6px;">🎯 Görevler</h2>
+                    <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:6px;">Görevler</h2>
                     <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:18px;">Görevleri tamamla, Syncra Coin (SC) kazan!</p>
                     <div id="tasksList" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px;"></div>
                 </div>
@@ -747,7 +755,7 @@
                         <button class="btn-white" id="saveProfileBtn">Profili Kaydet</button>
 
                         <div style="border-top:1px solid var(--border-color); margin-top:22px; padding-top:18px;">
-                            <div style="font-size:0.82rem; font-weight:800; margin-bottom:4px;">🤝 Davet Linkin (+50 SC)</div>
+                            <div style="font-size:0.82rem; font-weight:800; margin-bottom:4px;">Davet Linkin (+50 SC)</div>
                             <p style="font-size:0.76rem; color:var(--text-muted);">Arkadaşın bu linkle kayıt olduğunda hesabına 50 SC eklenir.</p>
                             <div class="ref-box">
                                 <input type="text" id="referralLinkInput" class="main-input" readonly style="padding:10px 12px; font-size:0.82rem;">
@@ -761,7 +769,7 @@
                             <div style="border-bottom:1px solid var(--border-color); padding-bottom:14px; margin-bottom:16px;">
                                 <h3 style="font-size:1.05rem; font-weight:800;">Kozmetikler & Çerçeveler</h3>
                             </div>
-                            <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">ŞAPKALAR</div>
+                            <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">ROZET / ŞAPKALAR</div>
                             <div class="cosmetic-grid" id="hatSelectorGrid" style="margin-bottom:18px;"></div>
                             <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">PROFİL ÇERÇEVESİ</div>
                             <div class="cosmetic-grid" id="frameSelectorGrid"></div>
@@ -769,7 +777,7 @@
 
                         <div class="card">
                             <div style="border-bottom:1px solid var(--border-color); padding-bottom:12px;">
-                                <h3 style="font-size:1.05rem; font-weight:800;">🏅 Başarımlar</h3>
+                                <h3 style="font-size:1.05rem; font-weight:800;">Başarımlar</h3>
                             </div>
                             <div class="ach-grid" id="achievementsGrid"></div>
                         </div>
@@ -797,7 +805,7 @@
                             <p style="font-size:0.82rem; color:#d6c7a1; margin-top:8px; line-height:1.5;">
                                 • Sınırsız sorgu (günlük limit yok)<br>
                                 • Özel VIP rozeti ve çerçeveler<br>
-                                • VIP'e özel şapkalar (Taç, Elmas, Alev, Kartal)<br>
+                                • VIP'e özel rozetler (Taç, Elmas, Alev, Analist)<br>
                                 • Öncelikli destek
                             </p>
                         </div>
@@ -810,8 +818,8 @@
                     <div class="market-card">
                         <div>
                             <span class="badge badge-coin" style="margin-bottom:8px;">KOZMETİK</span>
-                            <h3 style="font-size:1.2rem; font-weight:800;">VIP Şapka Paketi</h3>
-                            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:8px; line-height:1.5;">VIP'e özel 4 ekstra şapkayı kalıcı olarak aç.</p>
+                            <h3 style="font-size:1.2rem; font-weight:800;">VIP Rozet Paketi</h3>
+                            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:8px; line-height:1.5;">VIP'e özel 4 ekstra rozeti kalıcı olarak aç.</p>
                         </div>
                         <div>
                             <div class="market-price">150 SC</div>
@@ -838,6 +846,21 @@
                         <p style="font-size:0.82rem; opacity:0.9; margin-top:4px;">Discord üzerinden bize ulaş, SC yüklemesi yapalım.</p>
                     </div>
                     <div class="discord-tag" onclick="copyDiscord()">Discord: wolwescim</div>
+                </div>
+            </div>
+
+            <div id="walletView" style="display:none;">
+                <div class="card">
+                    <div class="panel-header">
+                        <h2 style="font-size:1.3rem; font-weight:800;">Cüzdan Hareketleri</h2>
+                        <button class="btn-dark" style="padding:8px 12px; font-size:0.82rem;" onclick="loadWalletTransactions()"><i class="ph ph-arrows-clockwise"></i> Yenile</button>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>Açıklama</th><th>Birim</th><th>Miktar</th><th>Bakiye</th><th>Tarih</th></tr></thead>
+                            <tbody id="walletTxBody"><tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Yükleniyor...</td></tr></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -1035,7 +1058,7 @@
                     <div class="theme-option" data-theme="crimson" data-name="Crimson"><span class="theme-dot" style="background:radial-gradient(circle at 30% 30%, #ef4444, #450a0a);"></span> Crimson</div>
                     <div class="theme-option" data-theme="amber" data-name="Amber Gold"><span class="theme-dot" style="background:radial-gradient(circle at 30% 30%, #f59e0b, #451a03);"></span> Amber Gold</div>
                     <div class="theme-option" data-theme="violet" data-name="Violet"><span class="theme-dot" style="background:radial-gradient(circle at 30% 30%, #8b5cf6, #2e1065);"></span> Violet</div>
-                    <div class="theme-option" data-theme="newyear" data-name="Yılbaşı"><span class="theme-dot" style="background:radial-gradient(circle at 30% 30%, #ef4444, #14532d);"></span> 🎄 Yılbaşı</div>
+                    <div class="theme-option" data-theme="newyear" data-name="Yılbaşı"><span class="theme-dot" style="background:radial-gradient(circle at 30% 30%, #ef4444, #14532d);"></span> Yılbaşı</div>
                 </div>
             </div>
             <div>
@@ -1067,7 +1090,7 @@
             </div>
             <div>
                 <div class="drawer-section-head" style="margin-bottom:8px;"><span>Arayüz & Efektler</span></div>
-                <div class="toggle-row"><div class="toggle-info"><h4>Yılbaşı Süslemeleri</h4><p>Header ışıkları ve şapka (opsiyonel)</p></div><label class="switch"><input type="checkbox" id="toggleXmas"><span class="slider"></span></label></div>
+                <div class="toggle-row"><div class="toggle-info"><h4>Yılbaşı Süslemeleri</h4><p>Header ışıkları ve simge (opsiyonel)</p></div><label class="switch"><input type="checkbox" id="toggleXmas"><span class="slider"></span></label></div>
                 <div class="toggle-row"><div class="toggle-info"><h4>Kar Efekti</h4><p>Arka planda kar yağışı</p></div><label class="switch"><input type="checkbox" id="toggleSnow"><span class="slider"></span></label></div>
                 <div class="toggle-row"><div class="toggle-info"><h4>Üst Yükleme Çizgisi</h4><p>Sayfa geçişlerinde ilerleme çubuğu</p></div><label class="switch"><input type="checkbox" id="toggleProgress" checked><span class="slider"></span></label></div>
                 <div class="toggle-row"><div class="toggle-info"><h4>Kompakt Görünüm</h4><p>Kart boşluklarını sıkılaştır</p></div><label class="switch"><input type="checkbox" id="toggleCompact"><span class="slider"></span></label></div>
@@ -1080,7 +1103,7 @@
         <div class="goto-box">
             <div class="goto-input-wrap">
                 <i class="ph ph-magnifying-glass" style="font-size:1.2rem;"></i>
-                <input type="text" id="gotoInput" placeholder="Sayfa ara... (örn: TC, Üyeler, Görevler, Market)">
+                <input type="text" id="gotoInput" placeholder="Sayfa ara... (örn: TC, Üyeler, Görevler, Market, Cüzdan)">
                 <kbd style="background:rgba(255,255,255,0.1); padding:3px 7px; border-radius:6px; font-size:0.7rem;">ESC</kbd>
             </div>
             <div class="goto-list" id="gotoList"></div>
@@ -1168,39 +1191,52 @@
         const DAILY_FREE_LIMIT = 10;
         const XP_PER_QUERY = 5;
 
+        const SYNCRA_ICONS = {
+            seed: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12"/><path d="M12 12C12 7 7 3 2 3c0 5 4 9 10 9z"/><path d="M12 12c0-5 5-9 10-9 0 5-4 9-10 9z"/></svg></span>`,
+            shield: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/></svg></span>`,
+            bolt: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>`,
+            flame: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4-1 6-1 6s4 1 5 6a6 6 0 1 1-12 0c0-3 2-5 3-7 0 2 1 3 1 3s1-4 4-8z"/></svg></span>`,
+            diamond: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3"/></svg></span>`,
+            trophy: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span>`,
+            crown: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18l-2-10-4.5 4L12 5 9.5 12 5 8l-2 10z"/></svg></span>`,
+            target: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>`,
+            star: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.8 5.5 21 7.5 13.5 2 9 9 9 12 2"/></svg></span>`,
+            hexagon: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg></span>`,
+            none: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="5" y1="19" x2="19" y2="5"/></svg></span>`,
+            cpu: `<span class="syncra-svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>`
+        };
+
         const RANKS = [
-            { xp: 0, name: 'Yeni Üye', cls: 'rank-yeni', color: '#10b981', emoji: '🌱', avatar: '❄️' },
-            { xp: 50, name: 'Çaylak', cls: 'rank-caylak', color: '#3b82f6', emoji: '🔹', avatar: '🔹' },
-            { xp: 100, name: 'Aktif Üye', cls: 'rank-aktif', color: '#8b5cf6', emoji: '⚡', avatar: '⚡' },
-            { xp: 250, name: 'Deneyimli', cls: 'rank-deneyimli', color: '#f59e0b', emoji: '🔥', avatar: '🔥' },
-            { xp: 500, name: 'Uzman', cls: 'rank-uzman', color: '#ec4899', emoji: '💠', avatar: '💠' },
-            { xp: 750, name: 'Şampiyon', cls: 'rank-sampiyon', color: '#fde047', emoji: '🏆', avatar: '🏆' },
-            { xp: 1000, name: 'Efsane', cls: 'rank-efsane', color: '#ef4444', emoji: '👑', avatar: '👑' }
+            { xp: 0, name: 'Yeni Üye', cls: 'rank-yeni', color: '#10b981', emoji: SYNCRA_ICONS.seed, avatar: SYNCRA_ICONS.seed },
+            { xp: 50, name: 'Çaylak', cls: 'rank-caylak', color: '#3b82f6', emoji: SYNCRA_ICONS.shield, avatar: SYNCRA_ICONS.shield },
+            { xp: 100, name: 'Aktif Üye', cls: 'rank-aktif', color: '#8b5cf6', emoji: SYNCRA_ICONS.bolt, avatar: SYNCRA_ICONS.bolt },
+            { xp: 250, name: 'Deneyimli', cls: 'rank-deneyimli', color: '#f59e0b', emoji: SYNCRA_ICONS.flame, avatar: SYNCRA_ICONS.flame },
+            { xp: 500, name: 'Uzman', cls: 'rank-uzman', color: '#ec4899', emoji: SYNCRA_ICONS.diamond, avatar: SYNCRA_ICONS.diamond },
+            { xp: 750, name: 'Şampiyon', cls: 'rank-sampiyon', color: '#fde047', emoji: SYNCRA_ICONS.trophy, avatar: SYNCRA_ICONS.trophy },
+            { xp: 1000, name: 'Efsane', cls: 'rank-efsane', color: '#ef4444', emoji: SYNCRA_ICONS.crown, avatar: SYNCRA_ICONS.crown }
         ];
         function getRankByXp(xp) { let current = RANKS[0]; for (const r of RANKS) if ((xp || 0) >= r.xp) current = r; return current; }
         function getNextRank(xp) { for (const r of RANKS) if ((xp || 0) < r.xp) return r; return null; }
 
         const ACHIEVEMENTS = [
-            { id: 'first_query', label: 'İlk Sorgu', emoji: '🎯' },
-            { id: 'xp_50', label: '50 XP', emoji: '🔹' },
-            { id: 'xp_250', label: '250 XP', emoji: '🔥' },
-            { id: 'xp_500', label: '500 XP', emoji: '💠' },
-            { id: 'xp_1000', label: '1000 XP', emoji: '👑' },
-            { id: 'vip_member', label: 'VIP Üye', emoji: '💎' }
+            { id: 'first_query', label: 'İlk Sorgu', emoji: SYNCRA_ICONS.target },
+            { id: 'xp_50', label: '50 XP', emoji: SYNCRA_ICONS.shield },
+            { id: 'xp_250', label: '250 XP', emoji: SYNCRA_ICONS.flame },
+            { id: 'xp_500', label: '500 XP', emoji: SYNCRA_ICONS.diamond },
+            { id: 'xp_1000', label: '1000 XP', emoji: SYNCRA_ICONS.crown },
+            { id: 'vip_member', label: 'VIP Üye', emoji: SYNCRA_ICONS.star }
         ];
 
         const HATS = [
-            { id: 'none', label: 'Yok', emoji: '🚫', vip: false },
-            { id: 'santa', label: 'Noel Baba', emoji: '🎅', vip: false },
-            { id: 'deer', label: 'Geyik', emoji: '🦌', vip: false },
-            { id: 'snow', label: 'Kar Tanesi', emoji: '❄️', vip: false },
-            { id: 'star', label: 'Yıldız', emoji: '⭐', vip: false },
-            { id: 'gift', label: 'Hediye', emoji: '🎁', vip: false },
-            { id: 'party', label: 'Parti', emoji: '🥳', vip: false },
-            { id: 'vip_crown', label: 'Altın Taç', emoji: '👑', vip: true },
-            { id: 'vip_diamond', label: 'Elmas', emoji: '💎', vip: true },
-            { id: 'vip_flame', label: 'Alev', emoji: '🔥', vip: true },
-            { id: 'vip_eagle', label: 'Kartal', emoji: '🦅', vip: true }
+            { id: 'none', label: 'Yok', emoji: SYNCRA_ICONS.none, vip: false },
+            { id: 'star', label: 'Yıldız', emoji: SYNCRA_ICONS.star, vip: false },
+            { id: 'shield', label: 'Kalkan', emoji: SYNCRA_ICONS.shield, vip: false },
+            { id: 'bolt', label: 'Şimşek', emoji: SYNCRA_ICONS.bolt, vip: false },
+            { id: 'hex', label: 'Altıgen', emoji: SYNCRA_ICONS.hexagon, vip: false },
+            { id: 'vip_crown', label: 'Altın Taç', emoji: SYNCRA_ICONS.crown, vip: true },
+            { id: 'vip_diamond', label: 'Elmas', emoji: SYNCRA_ICONS.diamond, vip: true },
+            { id: 'vip_flame', label: 'Alev', emoji: SYNCRA_ICONS.flame, vip: true },
+            { id: 'vip_cpu', label: 'Analist', emoji: SYNCRA_ICONS.cpu, vip: true }
         ];
         const FRAMES = [
             { id: 'default', label: 'Klasik', lockedByMarket: false },
@@ -1498,7 +1534,7 @@
                 document.getElementById('announcement-modal-text').innerText = text;
                 document.getElementById('announcement-modal').classList.add('show');
                 sessionStorage.removeItem('syncra_announcement_closed');
-                pushNotification('📢 Yeni duyuru: ' + text.slice(0,60));
+                pushNotification('Yeni duyuru: ' + text.slice(0,60));
             } catch(e) {}
         }
         function setupRealtimeAnnouncement() {
@@ -1732,7 +1768,7 @@
         function updateDailyNoteUI() {
             const el = document.getElementById('heroDailyNote'); if (!el) return;
             const customLimit = currentUser.daily_limit;
-            if (currentUser?.is_admin === 1 || currentUser?.is_vip === 1 || customLimit === 0) el.innerHTML = `<span style="color:#fbbf24; font-weight:700;">⭐ Sınırsız Sorgu</span>`;
+            if (currentUser?.is_admin === 1 || currentUser?.is_vip === 1 || customLimit === 0) el.innerHTML = `<span style="color:#fbbf24; font-weight:700;">Sınırsız Sorgu</span>`;
             else { const limit = (customLimit !== null && customLimit !== undefined) ? customLimit : DAILY_FREE_LIMIT; const remain = Math.max(0, limit - dailyQueryCountCache); el.innerHTML = `Bugün kalan: <b style="color:${remain>0?'#34d399':'#ef4444'};">${remain}/${limit}</b>`; }
         }
 
@@ -1741,9 +1777,9 @@
             const rankObj = getRankByXp(xp);
             const hatObj = HATS.find(h => h.id === (userObj.avatar_hat || 'none')) || HATS[0];
             const frameObj = FRAMES.find(f => f.id === (userObj.avatar_frame || 'default')) || FRAMES[0];
-            const rankAvatar = rankObj.avatar || '❄️';
-            const imgHtml = userObj.avatar_url ? `<img src="${userObj.avatar_url}" alt="av">` : `<span style="font-size:1.1em;">${rankAvatar}</span>`;
-            const hatHtml = hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-10px; right:-8px; font-size:1.05rem;">${hatObj.emoji}</span>`;
+            const rankAvatar = rankObj.avatar || SYNCRA_ICONS.seed;
+            const imgHtml = userObj.avatar_url ? `<img src="${userObj.avatar_url}" alt="av">` : rankAvatar;
+            const hatHtml = hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-10px; right:-8px; font-size:0.9rem;">${hatObj.emoji}</span>`;
             return { imgHtml, hatHtml, frameClass: 'frame-' + frameObj.id, rankAvatar };
         }
 
@@ -1761,20 +1797,20 @@
             const hatObj = HATS.find(h => h.id === (currentUser.avatar_hat || 'none')) || HATS[0];
             const frameObj = FRAMES.find(f => f.id === (currentUser.avatar_frame || 'default')) || FRAMES[0];
             const frameCls = 'frame-' + frameObj.id;
-            const rankAvatar = rankObj.avatar || '❄️';
+            const rankAvatar = rankObj.avatar || SYNCRA_ICONS.seed;
 
             const topAv = document.getElementById('topAvatar');
             topAv.className = 'user-avatar ' + frameCls;
-            topAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : `<span style="font-size:1.1em;">${rankAvatar}</span>`) + (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-9px; right:-7px; font-size:0.9rem;">${hatObj.emoji}</span>`);
+            topAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : rankAvatar) + (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-9px; right:-7px; font-size:0.8rem;">${hatObj.emoji}</span>`);
 
             const heroAv = document.getElementById('heroAvatarBox');
             heroAv.className = 'hero-avatar ' + frameCls;
-            heroAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : `<span style="font-size:1.8rem;">${rankAvatar}</span>`) + (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-14px; right:-10px; font-size:1.6rem;">${hatObj.emoji}</span>`) + `<div class="online-dot"></div>`;
+            heroAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : `<span style="display:flex;">${rankAvatar}</span>`) + (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-12px; right:-10px; font-size:1.25rem;">${hatObj.emoji}</span>`) + `<div class="online-dot"></div>`;
 
             const profAv = document.getElementById('profilePreviewAvatar');
             if (profAv) {
                 profAv.className = 'hero-avatar ' + frameCls;
-                profAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : `<span style="font-size:1.9rem;">${rankAvatar}</span>`) + (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-14px; right:-10px; font-size:1.7rem;">${hatObj.emoji}</span>`);
+                profAv.innerHTML = (currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="av">` : `<span style="display:flex;">${rankAvatar}</span>`) + (hatObj.id === 'none' ? '' : `<span class="santa-hat" style="top:-12px; right:-10px; font-size:1.25rem;">${hatObj.emoji}</span>`);
             }
 
             const topBadge = document.getElementById('topBadge');
@@ -1836,15 +1872,15 @@
             }).join('');
             frameGrid.innerHTML = FRAMES.map(f => {
                 const locked = !isFrameUnlocked(f);
-                return `<div class="cosmetic-item ${(currentUser.avatar_frame||'default')===f.id?'active':''} ${locked?'locked':''}" onclick="selectFrame('${f.id}')">${locked?'<span class="vip-tag">MARKET</span>':''}<span class="cosmetic-emoji">◯</span>${f.label}</div>`;
+                return `<div class="cosmetic-item ${(currentUser.avatar_frame||'default')===f.id?'active':''} ${locked?'locked':''}" onclick="selectFrame('${f.id}')">${locked?'<span class="vip-tag">MARKET</span>':''}<span class="cosmetic-emoji">${SYNCRA_ICONS.hexagon}</span>${f.label}</div>`;
             }).join('');
         }
 
         window.selectHat = async function(hatId) {
             const hatObj = HATS.find(h => h.id === hatId);
-            if (hatObj?.vip && !hasHatPackUnlocked()) return showToast('Bu şapka için VIP olmalı veya Marketten Şapka Paketini almalısın!','error');
+            if (hatObj?.vip && !hasHatPackUnlocked()) return showToast('Bu rozet için VIP olmalı veya Marketten Rozet Paketini almalısın!','error');
             currentUser.avatar_hat = hatId; renderCosmeticSelectors(); updateProfileUI(); triggerTopProgress();
-            await upsertProfileFields(currentUser.id, { avatar_hat: hatId }); showToast('Şapka güncellendi!');
+            await upsertProfileFields(currentUser.id, { avatar_hat: hatId }); showToast('Rozet güncellendi!');
         };
         window.selectFrame = async function(frameId) {
             const frameObj = FRAMES.find(f => f.id === frameId);
@@ -1871,6 +1907,36 @@
             document.querySelectorAll('#sidebarNav .nav-item').forEach(item => { const txt = (item.dataset.title||item.innerText).toLowerCase(); item.style.display = txt.includes(q) ? 'flex' : 'none'; });
         });
 
+        window.loadWalletTransactions = async function() {
+            const tbody = document.getElementById('walletTxBody');
+            if (!tbody || !supabaseClient || !currentUser) return;
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Yükleniyor...</td></tr>';
+            try {
+                const { data, error } = await supabaseClient
+                    .from('wallet_transactions')
+                    .select('*')
+                    .eq('user_id', currentUser.id)
+                    .order('created_at', { ascending: false })
+                    .limit(100);
+                if (error) throw error;
+                if (!data || !data.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Henüz cüzdan hareketi yok.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.map(tx => `
+                    <tr>
+                        <td data-label="Açıklama">${tx.reason}</td>
+                        <td data-label="Birim">${tx.currency}</td>
+                        <td data-label="Miktar" class="${tx.amount >= 0 ? 'tx-pos' : 'tx-neg'}">${tx.amount >= 0 ? '+' : ''}${tx.amount}</td>
+                        <td data-label="Bakiye"><b>${tx.balance_after}</b></td>
+                        <td data-label="Tarih" style="color:var(--text-muted); font-size:0.78rem;">${new Date(tx.created_at).toLocaleString('tr-TR')}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${e.message}</td></tr>`;
+            }
+        };
+
         window.showPage = async function(page) {
             triggerTopProgress();
             document.querySelectorAll('.nav-item, .mbn-item').forEach(n => n.classList.remove('active'));
@@ -1883,6 +1949,7 @@
             else if (page === 'leaderboard') { document.getElementById('leaderboardView').style.display='block'; topTitle.innerText='Liderlik Tablosu'; renderLeaderboard('xp'); }
             else if (page === 'tasks') { document.getElementById('tasksView').style.display='block'; topTitle.innerText='Görevler'; renderTasks(); }
             else if (page === 'market') { document.getElementById('marketView').style.display='flex'; topTitle.innerText='Market & VIP'; updateMarketUI(); }
+            else if (page === 'wallet') { document.getElementById('walletView').style.display='block'; topTitle.innerText='Cüzdan Hareketleri'; loadWalletTransactions(); }
             else if (page === 'settings') { document.getElementById('settingsView').style.display='flex'; topTitle.innerText='Profil & Kozmetik'; renderCosmeticSelectors(); renderAchievements(); }
             else if (page === 'history') { document.getElementById('historyView').style.display='block'; loadFullHistory(); topTitle.innerText='Sorgu Geçmişi'; }
             else if (page === 'admin') { if (currentUser.is_admin !== 1) return showToast('Yetkiniz yok!','error'); document.getElementById('adminView').style.display='block'; loadAdminUsers(); topTitle.innerText='Admin Paneli'; }
@@ -1954,13 +2021,13 @@
         function showRankupModal(rankObj) {
             const modal = document.getElementById('rankup-modal'); const box = document.getElementById('rankupBox');
             box.style.setProperty('--rankup-color', rankObj.color);
-            document.getElementById('rankupEmoji').innerText = rankObj.emoji;
+            document.getElementById('rankupEmoji').innerHTML = rankObj.emoji;
             document.getElementById('rankupRankName').innerText = rankObj.name;
             document.getElementById('rankupRankName').style.color = rankObj.color;
             document.getElementById('rankupDesc').innerText = `Tebrikler! ${rankObj.xp} XP barajını aşarak "${rankObj.name}" rütbesine yükseldin!`;
             modal.classList.add('show');
             sfxRankup(); burstConfetti();
-            pushNotification(`🏆 Yeni rütbe: ${rankObj.name}!`);
+            pushNotification(`Yeni rütbe: ${rankObj.name}!`);
         }
         window.closeRankupModal = function() { document.getElementById('rankup-modal').classList.remove('show'); };
 
@@ -2270,8 +2337,8 @@
                     </div>
                     ${userAchs.length ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">${userAchs.map(a => `<span class="badge badge-credit">${a.emoji} ${a.label}</span>`).join('')}</div>` : ''}
                     <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
-                        <div>📅 Katılım: ${profile.created_at ? new Date(profile.created_at).toLocaleDateString('tr-TR') : 'Bilinmiyor'}</div>
-                        <div>🕐 Son görülme: ${profile.last_seen ? new Date(profile.last_seen).toLocaleString('tr-TR') : 'Bilinmiyor'}</div>
+                        <div>Katılım: ${profile.created_at ? new Date(profile.created_at).toLocaleDateString('tr-TR') : 'Bilinmiyor'}</div>
+                        <div>Son görülme: ${profile.last_seen ? new Date(profile.last_seen).toLocaleString('tr-TR') : 'Bilinmiyor'}</div>
                     </div>
                     ${!isSelf ? `<button id="followBtn" class="btn-white" style="width:100%; justify-content:center;">${isFollowing ? 'Takipten Çık' : 'Takip Et'}</button>` : ''}
                 `;
@@ -2328,7 +2395,7 @@
                 const done = completed.includes(t.id);
                 return `<div class="card" style="padding:16px; display:flex; justify-content:space-between; align-items:center;">
                     <div><div style="font-weight:700; font-size:0.9rem;">${t.label}</div><div style="font-size:0.72rem; color:var(--text-muted);">Ödül: +${t.reward} SC</div></div>
-                    <button class="btn-white" style="padding:8px 14px; font-size:0.78rem;" onclick="completeTask('${t.id}')" ${done?'disabled':''}>${done?'✓ Tamamlandı':'Tamamla'}</button>
+                    <button class="btn-white" style="padding:8px 14px; font-size:0.78rem;" onclick="completeTask('${t.id}')" ${done?'disabled':''}>${done?'Tamamlandı':'Tamamla'}</button>
                 </div>`;
             }).join('');
         };
@@ -2347,12 +2414,12 @@
         function updateMarketUI() {
             const coinEl = document.getElementById('marketCoinBalance'); const vipEl = document.getElementById('marketVipStatus');
             if (coinEl) coinEl.innerText = currentUser.sc_coin || 0;
-            if (vipEl) { if (currentUser.is_vip===1) { vipEl.className='badge badge-vip'; vipEl.innerText='⭐ Syncra VIP'; } else { vipEl.className='badge badge-free'; vipEl.innerText='Free Üye'; } }
+            if (vipEl) { if (currentUser.is_vip===1) { vipEl.className='badge badge-vip'; vipEl.innerText='Syncra VIP'; } else { vipEl.className='badge badge-free'; vipEl.innerText='Free Üye'; } }
             const hpBtn = document.getElementById('buyVipHatPackBtn');
-            if (hpBtn) { if (hasHatPackUnlocked()) { hpBtn.innerText = '✓ Açık'; hpBtn.disabled = true; } else { hpBtn.innerText = 'Paketi Al'; hpBtn.disabled = false; } }
+            if (hpBtn) { if (hasHatPackUnlocked()) { hpBtn.innerText = 'Açık'; hpBtn.disabled = true; } else { hpBtn.innerText = 'Paketi Al'; hpBtn.disabled = false; } }
             const dfBtn = document.getElementById('buyDiamondFrameBtn');
             const diamondObj = FRAMES.find(f => f.id === 'diamond');
-            if (dfBtn && diamondObj) { if (isFrameUnlocked(diamondObj)) { dfBtn.innerText = '✓ Açık'; dfBtn.disabled = true; } else { dfBtn.innerText = 'Satın Al'; dfBtn.disabled = false; } }
+            if (dfBtn && diamondObj) { if (isFrameUnlocked(diamondObj)) { dfBtn.innerText = 'Açık'; dfBtn.disabled = true; } else { dfBtn.innerText = 'Satın Al'; dfBtn.disabled = false; } }
         }
         document.getElementById('buyVipBtn').onclick = async () => {
             if (currentUser.is_vip === 1) return showToast('Zaten VIP üyesin!','error');
@@ -2361,8 +2428,8 @@
             await upsertProfileFields(currentUser.id, { sc_coin: currentUser.sc_coin, is_vip: 1 });
             await checkAchievements();
             updateProfileUI(); updateMarketUI(); renderCosmeticSelectors(); burstConfetti(); sfxRankup();
-            pushNotification('👑 Syncra VIP üyeliğin aktifleşti!');
-            showToast('Tebrikler! Syncra VIP üyeliğin aktifleşti! 👑');
+            pushNotification('Syncra VIP üyeliğin aktifleşti!');
+            showToast('Tebrikler! Syncra VIP üyeliğin aktifleşti!');
         };
         document.getElementById('buyVipHatPackBtn').onclick = async () => {
             if (hasHatPackUnlocked()) return showToast('Bu paket zaten açık!','error');
@@ -2370,7 +2437,7 @@
             currentUser.sc_coin -= 150; currentUser.has_hat_pack = true;
             localStorage.setItem(`syncra_hatpack_${currentUser.id}`, '1');
             await upsertProfileFields(currentUser.id, { sc_coin: currentUser.sc_coin, has_hat_pack: true });
-            updateProfileUI(); updateMarketUI(); renderCosmeticSelectors(); showToast('VIP Şapka Paketi açıldı!');
+            updateProfileUI(); updateMarketUI(); renderCosmeticSelectors(); showToast('VIP Rozet Paketi açıldı!');
         };
         document.getElementById('buyDiamondFrameBtn').onclick = async () => {
             const diamondObj = FRAMES.find(f => f.id === 'diamond');
@@ -2546,99 +2613,63 @@
             const hours = parseInt(document.getElementById('settingsMaintenanceHours').value) || 0;
             let maintenanceEnd = null;
             if (maintenanceMode && (days > 0 || hours > 0)) {
-                const endDate = new Date(); endDate.setDate(endDate.getDate() + days); endDate.setHours(endDate.getHours() + hours);
-                maintenanceEnd = endDate.toISOString();
+                const now = new Date(); now.setDate(now.getDate() + days); now.setHours(now.getHours() + hours);
+                maintenanceEnd = now.toISOString();
             }
-            const { error } = await supabaseClient.from('site_settings').update({ announcement: announcement || null, maintenance_message: maintenanceMsg || 'Sistem şu anda bakımda.', maintenance_mode: maintenanceMode, maintenance_end: maintenanceEnd }).eq('id', 1);
-            if (error) showToast('Ayarlar kaydedilemedi: ' + error.message, 'error');
-            else {
-                showToast('Sistem ayarları güncellendi!'); sessionStorage.removeItem('syncra_announcement_closed');
-                if (announcement !== '') { document.getElementById('announcement-modal-text').innerText = announcement; document.getElementById('announcement-modal').classList.add('show'); }
-                if (maintenanceMode) checkMaintenance();
-            }
+            const { error } = await supabaseClient.from('site_settings').update({ announcement, maintenance_message: maintenanceMsg, maintenance_mode: maintenanceMode, maintenance_end: maintenanceEnd }).eq('id', 1);
+            if (error) showToast('Hata: ' + error.message, 'error');
+            else { await logAdminAction('Sistem Ayarları Güncelle', 'site_settings'); showToast('Sistem ayarları kaydedildi!'); checkAnnouncement(true); checkMaintenance(); }
         };
+
+        async function loadChart() {
+            const ctx = document.getElementById('queriesChart').getContext('2d');
+            if (queriesChartInstance) queriesChartInstance.destroy();
+            const sevenDaysAgo = new Date(); sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            const { data } = await supabaseClient.from('query_logs').select('created_at').gte('created_at', sevenDaysAgo.toISOString());
+            const days = {};
+            for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const key = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); days[key] = 0; }
+            if (data) data.forEach(log => { const key = new Date(log.created_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); if (days[key] !== undefined) days[key]++; });
+            queriesChartInstance = new Chart(ctx, { type:'bar', data:{ labels:Object.keys(days), datasets:[{ label:'Sorgu Sayısı', data:Object.values(days), backgroundColor:'rgba(255,255,255,0.6)', borderColor:'rgba(255,255,255,1)', borderWidth:1, borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#a3a3a3'} }, x:{ grid:{display:false}, ticks:{color:'#a3a3a3'} } }, plugins:{ legend:{display:false} } } });
+        }
 
         async function loadLoginLogs() {
             const tbody = document.getElementById('adminLoginLogsBody');
             tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Yükleniyor...</td></tr>';
             try {
-                const { data, error } = await supabaseClient.from('login_logs').select('*').order('created_at', { ascending:false }).limit(100);
-                if (error) throw error;
+                const { data } = await supabaseClient.from('login_logs').select('*').order('created_at', { ascending:false }).limit(100);
                 if (!data || data.length === 0) return tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Henüz giriş logu yok.</td></tr>';
-                tbody.innerHTML = data.map(log => {
-                    const ua = log.user_agent || '';
-                    const browser = ua.includes('Chrome') ? 'Chrome' : ua.includes('Firefox') ? 'Firefox' : ua.includes('Safari') ? 'Safari' : 'Bilinmiyor';
-                    return `<tr>
-                        <td data-label="Kullanıcı"><b>${log.username || 'Bilinmeyen'}</b></td>
-                        <td data-label="IP Adresi" style="font-family:monospace; font-size:0.78rem; color:var(--accent);">${log.ip_address || 'Bilinmiyor'}</td>
-                        <td data-label="Ülke" style="font-size:0.78rem;">${log.country || 'Bilinmiyor'}</td>
-                        <td data-label="Tarayıcı" style="font-size:0.78rem;">${browser}</td>
-                        <td data-label="Tarih" style="color:var(--text-muted); font-size:0.78rem;">${new Date(log.created_at).toLocaleString('tr-TR')}</td>
-                    </tr>`;
-                }).join('');
+                tbody.innerHTML = data.map(log => `<tr><td data-label="Kullanıcı"><b>${log.username || 'Bilinmeyen'}</b></td><td data-label="IP">${log.ip_address || '-'}</td><td data-label="Ülke">${log.country || '-'}</td><td data-label="Tarayıcı" style="font-size:0.75rem; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${log.user_agent || '-'}</td><td data-label="Tarih" style="color:var(--text-muted); font-size:0.78rem;">${new Date(log.created_at).toLocaleString('tr-TR')}</td></tr>`).join('');
             } catch(e) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ef4444; padding:20px;">Hata: ${e.message}</td></tr>`; }
         }
 
-        async function loadChart() {
-            try {
-                const { data } = await supabaseClient.from('query_logs').select('created_at').order('created_at', { ascending: true });
-                if (!data) return;
-                const days = [], dayCounts = [];
-                for (let i = 6; i >= 0; i--) {
-                    const d = new Date(); d.setDate(d.getDate() - i);
-                    days.push(d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }));
-                    const start = new Date(d.setHours(0,0,0,0)).getTime();
-                    const end = new Date(d.setHours(23,59,59,999)).getTime();
-                    dayCounts.push(data.filter(log => { const t = new Date(log.created_at).getTime(); return t >= start && t <= end; }).length);
-                }
-                const ctx = document.getElementById('queriesChart').getContext('2d');
-                if (queriesChartInstance) queriesChartInstance.destroy();
-                queriesChartInstance = new Chart(ctx, {
-                    type: 'line',
-                    data: { labels: days, datasets: [{ label: 'Günlük Sorgu Sayısı', data: dayCounts, borderColor: '#ffffff', backgroundColor: 'rgba(255, 255, 255, 0.1)', borderWidth: 3, tension: 0.4, fill: true, pointBackgroundColor: '#ffffff', pointBorderColor: '#000', pointBorderWidth: 2, pointRadius: 4 }] },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#fff', font: { family: 'Inter', weight: 600 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9a9a9a', stepSize: 1 } }, x: { grid: { display: false }, ticks: { color: '#9a9a9a' } } } }
-                });
-            } catch(e) {}
-        }
-
-        async function checkAuth() {
-            if(!supabaseClient) { document.getElementById('auth-screen').style.display='flex'; return; }
-            try {
-                const { data: { session } } = await supabaseClient.auth.getSession();
-                if (session) await fetchUserAndLoad(session.user, session.user.email);
-                else document.getElementById('auth-screen').style.display='flex';
-            } catch(e) { document.getElementById('auth-screen').style.display='flex'; }
-        }
-
-        document.getElementById('menuToggle').onclick = () => document.getElementById('sidebar').classList.toggle('open');
-
-        window.openAdminLoginModal = function() {
-            const errEl = document.getElementById('adminLoginError'); if (errEl) errEl.classList.add('hidden');
-            document.getElementById('adminLoginEmail').value=''; document.getElementById('adminLoginPassword').value='';
-            document.getElementById('adminLoginModal').classList.add('show');
-        };
+        window.openAdminLoginModal = function() { document.getElementById('adminLoginModal').classList.add('show'); document.getElementById('adminLoginError').classList.add('hidden'); };
         window.closeAdminLoginModal = function() { document.getElementById('adminLoginModal').classList.remove('show'); };
         document.getElementById('adminLoginSubmitBtn').onclick = async () => {
-            const errEl = document.getElementById('adminLoginError');
             const email = document.getElementById('adminLoginEmail').value.trim();
             const password = document.getElementById('adminLoginPassword').value.trim();
+            const errEl = document.getElementById('adminLoginError');
             errEl.classList.add('hidden');
-            if (!email || !password) { errEl.textContent='Lütfen e-posta ve şifreni gir.'; errEl.classList.remove('hidden'); return; }
-            const btn = document.getElementById('adminLoginSubmitBtn'); btn.disabled=true; btn.textContent='Kontrol ediliyor...';
+            if (!email || !password) { errEl.textContent='Tüm alanları doldurun.'; errEl.classList.remove('hidden'); return; }
             try {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) throw error;
                 const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', data.user.id).maybeSingle();
-                const isAdmin = Number(profile?.is_admin) === 1;
-                if (!isAdmin) { await supabaseClient.auth.signOut(); errEl.textContent='Bu hesap yönetici değil.'; errEl.classList.remove('hidden'); return; }
-                document.getElementById('adminLoginModal').classList.remove('show');
-                document.getElementById('maintenance-screen').style.display='none'; document.getElementById('adminLoginBtn').style.display='none';
-                if (maintenanceInterval) { clearInterval(maintenanceInterval); maintenanceInterval=null; }
+                if (!profile || Number(profile.is_admin) !== 1) { await supabaseClient.auth.signOut(); throw new Error('Bu hesap yönetici değil.'); }
+                closeAdminLoginModal();
                 await fetchUserAndLoad(data.user, email);
-                showToast('Yönetici olarak giriş yapıldı.');
-            } catch (e) { errEl.textContent = e.message || 'Giriş başarısız.'; errEl.classList.remove('hidden'); }
-            finally { btn.disabled=false; btn.textContent='Giriş Yap'; }
+            } catch (e) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
         };
+
+        async function checkAuth() {
+            if (!supabaseClient) { authScreen.style.display='flex'; return; }
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session && session.user) await fetchUserAndLoad(session.user, session.user.email);
+                else authScreen.style.display='flex';
+            } catch (e) { authScreen.style.display='flex'; }
+        }
+
+        document.getElementById('menuToggle').onclick = () => document.getElementById('sidebar').classList.toggle('open');
     </script>
 </body>
 </html>
